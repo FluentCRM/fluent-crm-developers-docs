@@ -27,7 +27,7 @@
       "put": {
         "operationId": "saveSettings",
         "summary": "PUT Save Global Settings",
-        "description": "Save global FluentCRM settings. Merges the provided settings object with existing settings. When saving `email_settings`, the `email_footer` must contain `##crm.manage_subscription_url##` or `##crm.unsubscribe_url##` for compliance.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_settings`\n\n_Enforced by `SettingsPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Save global FluentCRM settings. Merges the provided settings object with existing settings. When saving `email_settings`, the `email_footer` must contain `##crm.manage_subscription_url##` or `##crm.unsubscribe_url##` for compliance.\n\nThe `global_email_style_config` group reads or updates default body colors, layout and typography for new emails. It uses the existing FluentCRM option store, independently of sender/footer settings. Saved email styles remain unchanged. Partial updates preserve omitted fields and unrelated addon config.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_settings`\n\n_Enforced by `SettingsPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Settings"
         ],
@@ -46,7 +46,83 @@
                   "settings": {
                     "type": "object",
                     "description": "Key-value pairs of settings to update. Each key represents a settings group (e.g., `email_settings`, `business_settings`).",
-                    "additionalProperties": true
+                    "additionalProperties": true,
+                    "properties": {
+                      "global_email_style_config": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "body_bg_color": {
+                            "type": "string"
+                          },
+                          "content_bg_color": {
+                            "type": "string"
+                          },
+                          "headings_color": {
+                            "type": "string"
+                          },
+                          "text_color": {
+                            "type": "string"
+                          },
+                          "link_color": {
+                            "type": "string",
+                            "description": "An empty string uses the mail app default link color."
+                          },
+                          "content_width": {
+                            "type": "integer",
+                            "minimum": 400,
+                            "maximum": 900
+                          },
+                          "content_border_radius": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 80px.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_font_family": {
+                            "type": "string"
+                          },
+                          "headings_font_family": {
+                            "type": "string"
+                          },
+                          "paragraph_font_size": {
+                            "type": "string"
+                          },
+                          "paragraph_line_height": {
+                            "type": "string"
+                          },
+                          "content_padding_top": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_padding_right": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_padding_bottom": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_padding_left": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_margin_top": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          },
+                          "content_margin_bottom": {
+                            "type": "string",
+                            "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                            "pattern": "^\\d+px$"
+                          }
+                        }
+                      }
+                    }
                   },
                   "email_footer": {
                     "type": "object",
@@ -91,7 +167,7 @@
             }
           },
           "422": {
-            "description": "Validation error when email_footer lacks required compliance URLs.",
+            "description": "Invalid email styling payload or email footer missing required compliance URLs. Invalid styling causes no settings writes.",
             "content": {
               "application/json": {
                 "schema": {

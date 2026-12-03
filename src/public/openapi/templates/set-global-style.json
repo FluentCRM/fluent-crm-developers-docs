@@ -27,7 +27,7 @@
       "post": {
         "operationId": "setGlobalStyle",
         "summary": "POST Set Global Style",
-        "description": "Update the global email style configuration. These settings apply as defaults across all email templates. Each setting value is sanitized before being saved.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_email_templates`\n\n_Enforced by `TemplatePolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Legacy global style writer. Updates editable body defaults for new emails, preserving omitted and addon-owned stored fields. Other submitted editor config fields are ignored; invalid body style values are rejected. Per-email editor saves do not call this endpoint.\n\n<!-- fc:access -->\n\n**Required capabilities:** `fcrm_manage_email_templates` and `fcrm_manage_settings`.\n\n_Enforced by `TemplatePolicy::setGlobalStyle()`._\n\n<!-- /fc:access -->",
         "tags": [
           "Templates"
         ],
@@ -45,22 +45,87 @@
                 "properties": {
                   "config": {
                     "type": "object",
-                    "description": "Key-value pairs of global style settings. All values are sanitized as text.",
-                    "additionalProperties": {
-                      "type": "string"
+                    "additionalProperties": true,
+                    "properties": {
+                      "body_bg_color": {
+                        "type": "string"
+                      },
+                      "content_bg_color": {
+                        "type": "string"
+                      },
+                      "headings_color": {
+                        "type": "string"
+                      },
+                      "text_color": {
+                        "type": "string"
+                      },
+                      "link_color": {
+                        "type": "string",
+                        "description": "An empty string uses the mail app default link color."
+                      },
+                      "content_width": {
+                        "type": "integer",
+                        "minimum": 400,
+                        "maximum": 900
+                      },
+                      "content_border_radius": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 80px.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_font_family": {
+                        "type": "string"
+                      },
+                      "headings_font_family": {
+                        "type": "string"
+                      },
+                      "paragraph_font_size": {
+                        "type": "string"
+                      },
+                      "paragraph_line_height": {
+                        "type": "string"
+                      },
+                      "content_padding_top": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_padding_right": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_padding_bottom": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_padding_left": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_margin_top": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      },
+                      "content_margin_bottom": {
+                        "type": "string",
+                        "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                        "pattern": "^\\d+px$"
+                      }
                     }
                   }
                 }
               },
               "example": {
                 "config": {
-                  "body_bg_color": "#f2f4f6",
-                  "content_bg_color": "#ffffff",
-                  "content_font_family": "Arial, sans-serif",
-                  "content_font_color": "#333333",
-                  "link_color": "#3869d4",
-                  "heading_font_color": "#222222",
-                  "footer_font_color": "#999999"
+                  "body_bg_color": "#e1eaf9",
+                  "text_color": "#334155",
+                  "headings_color": "#243b70",
+                  "link_color": "",
+                  "content_width": 640
                 }
               }
             }
@@ -84,6 +149,9 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Invalid email styling payload; the stored defaults are unchanged."
           }
         }
       }

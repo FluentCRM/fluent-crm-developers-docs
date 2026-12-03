@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getSettings",
         "summary": "GET Global Settings",
-        "description": "Retrieve global FluentCRM settings by providing an array of setting keys. Returns only the requested setting groups (e.g., `email_settings`, `business_settings`).\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_settings`\n\n_Enforced by `SettingsPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Retrieve global FluentCRM settings by providing an array of setting keys. Returns only the requested setting groups (e.g., `email_settings`, `business_settings`).\n\nThe `global_email_style_config` group reads or updates default body colors, layout and typography for new emails. It uses the existing FluentCRM option store, independently of sender/footer settings. Saved email styles remain unchanged. Partial updates preserve omitted fields and unrelated addon config.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_settings`\n\n_Enforced by `SettingsPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Settings"
         ],
@@ -40,7 +40,7 @@
           {
             "name": "settings_keys[]",
             "in": "query",
-            "description": "Array of setting group keys to retrieve. Common keys include `email_settings`, `business_settings`.",
+            "description": "Array of setting group keys to retrieve. Common keys include `email_settings`, `business_settings`. `global_email_style_config` returns resolved editable email body defaults. `global_email_style_palette` returns Theme and Default colors for the active block or classic theme.",
             "required": false,
             "schema": {
               "type": "array",
@@ -57,7 +57,130 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "additionalProperties": true,
+                  "properties": {
+                    "global_email_style_config": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "body_bg_color": {
+                          "type": "string"
+                        },
+                        "content_bg_color": {
+                          "type": "string"
+                        },
+                        "headings_color": {
+                          "type": "string"
+                        },
+                        "text_color": {
+                          "type": "string"
+                        },
+                        "link_color": {
+                          "type": "string",
+                          "description": "An empty string uses the mail app default link color."
+                        },
+                        "content_width": {
+                          "type": "integer",
+                          "minimum": 400,
+                          "maximum": 900
+                        },
+                        "content_border_radius": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 80px.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_font_family": {
+                          "type": "string"
+                        },
+                        "headings_font_family": {
+                          "type": "string"
+                        },
+                        "paragraph_font_size": {
+                          "type": "string"
+                        },
+                        "paragraph_line_height": {
+                          "type": "string"
+                        },
+                        "content_padding_top": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_padding_right": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_padding_bottom": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_padding_left": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_margin_top": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        },
+                        "content_margin_bottom": {
+                          "type": "string",
+                          "description": "Integer pixels from 0px through 300px, matching the email editor spacing range. Other units and empty values are rejected.",
+                          "pattern": "^\\d+px$"
+                        }
+                      }
+                    },
+                    "global_email_style_palette": {
+                      "type": "object",
+                      "properties": {
+                        "theme": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "supported": {
+                                "type": "boolean",
+                                "description": "False for theme CSS expressions that cannot be used as concrete email colors."
+                              }
+                            }
+                          }
+                        },
+                        "default": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              },
+                              "color": {
+                                "type": "string"
+                              },
+                              "supported": {
+                                "type": "boolean",
+                                "description": "False for theme CSS expressions that cannot be used as concrete email colors."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 },
                 "example": {
                   "email_settings": {
