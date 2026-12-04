@@ -170,7 +170,7 @@
         },
         "responses": {
           "200": {
-            "description": "Contact created or updated successfully.",
+            "description": "On create and force-update, the returned contact can omit tags and lists even when it has existing memberships. To retrieve both arrays, call `GET /subscribers/{id}` using the returned contact ID. For statistics, use `GET /subscribers/{id}?with[]=stats`.",
             "content": {
               "application/json": {
                 "schema": {
@@ -467,7 +467,7 @@
           },
           "tags": {
             "type": "array",
-            "description": "Tags assigned to the contact.",
+            "description": "Current tags for the contact. Sending valid tag IDs in the request loads this array. Otherwise it may be omitted.",
             "items": {
               "type": "object",
               "properties": {
@@ -485,7 +485,7 @@
           },
           "lists": {
             "type": "array",
-            "description": "Lists the contact belongs to.",
+            "description": "Current lists for the contact. Sending valid list IDs in the request loads this array. Otherwise it may be omitted.",
             "items": {
               "type": "object",
               "properties": {
@@ -498,30 +498,6 @@
                 "slug": {
                   "type": "string"
                 }
-              }
-            }
-          },
-          "stats": {
-            "type": "object",
-            "description": "Contact statistics (only included when requested via `with[]` parameter).",
-            "properties": {
-              "emails": {
-                "type": "integer"
-              },
-              "opens": {
-                "type": "integer"
-              },
-              "clicks": {
-                "type": "integer"
-              },
-              "total_points": {
-                "type": "integer"
-              },
-              "last_activity": {
-                "type": [
-                  "string",
-                  "null"
-                ]
               }
             }
           }

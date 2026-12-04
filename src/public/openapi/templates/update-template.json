@@ -27,7 +27,7 @@
       "put": {
         "operationId": "updateTemplate",
         "summary": "PUT Update Template",
-        "description": "Update an existing email template. The template data should be passed as a nested `template` object. If a custom footer is enabled, it must include `##crm.manage_subscription_url##` or `##crm.unsubscribe_url##` for compliance.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_email_templates`\n\n_Enforced by `TemplatePolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Update an existing email template. Send changes in a nested `template` object. Include the current title, subject, editor type, and settings to preserve them on a partial update. Omitted content and excerpt keep their stored values. If a custom footer is enabled, it must include `##crm.manage_subscription_url##` or `##crm.unsubscribe_url##` for compliance.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_email_templates`\n\n_Enforced by `TemplatePolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Templates"
         ],
@@ -60,7 +60,7 @@
                     "properties": {
                       "post_title": {
                         "type": "string",
-                        "description": "Template title. If empty, defaults to 'Email template created at {date}'."
+                        "description": "Template title. If omitted or empty, resets to `Email template created at YYYY-MM-DD HH:MM` (UTC)."
                       },
                       "post_content": {
                         "type": "string",
@@ -72,11 +72,11 @@
                       },
                       "email_subject": {
                         "type": "string",
-                        "description": "Email subject line. If empty, defaults to 'Email template created at {date}'."
+                        "description": "Email subject line. If omitted or empty, resets to `Email template created at YYYY-MM-DD HH:MM` (UTC)."
                       },
                       "edit_type": {
                         "type": "string",
-                        "description": "Editor type used for the template.",
+                        "description": "Editor type used for the template. Omission clears the stored editor type.",
                         "enum": [
                           "html",
                           "visual"
@@ -88,7 +88,7 @@
                       },
                       "settings": {
                         "type": "object",
-                        "description": "Template settings.",
+                        "description": "Replaces the stored template configuration and footer settings. Omission applies the defaults for this design.",
                         "properties": {
                           "template_config": {
                             "type": "object",

@@ -64,9 +64,9 @@
                       "type": "object"
                     }
                   },
-                  "settings": {
+                  "funnel_settings": {
                     "type": "object",
-                    "description": "Funnel settings."
+                    "description": "Trigger settings for the funnel. Omit to keep the current trigger settings."
                   },
                   "status": {
                     "type": "string",

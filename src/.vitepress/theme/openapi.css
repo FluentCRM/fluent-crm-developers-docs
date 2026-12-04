@@ -64,6 +64,22 @@
   display: none !important;
 }
 
+/* Keep request requirements together above the interactive reference. */
+.api-required-inputs {
+  border-left: 2px solid var(--vp-c-brand-1);
+  padding-left: 1rem;
+}
+
+.vp-doc .api-required-inputs p,
+.vp-doc .api-required-inputs ul {
+  margin: 0;
+}
+
+.vp-doc .api-required-inputs ul {
+  list-style: none;
+  padding: 0;
+}
+
 /* Playground parameters spacing */
 .OAPlaygroundParameters > details {
   margin-top: 20px !important;
