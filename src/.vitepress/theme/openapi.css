@@ -64,6 +64,23 @@
   display: none !important;
 }
 
+/* The OpenAPI renderer leaves an empty label on optional schema fields. */
+.OAPath .flex-grow:has(+ span.text-red-800.text-xs:not(:empty)) {
+  display: none;
+}
+
+.OAPath span.text-red-800.text-xs:not(:empty),
+.OAPath .flex-row > div + span.text-sm.text-destructive {
+  align-self: center;
+  padding: 0 0.45em;
+  border-radius: 0.3rem;
+  background-color: var(--vp-c-danger-soft);
+  color: var(--vp-c-danger-1);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
 /* Playground parameters spacing */
 .OAPlaygroundParameters > details {
   margin-top: 20px !important;
