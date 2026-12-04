@@ -67,7 +67,7 @@
                   },
                   "description": {
                     "type": "string",
-                    "description": "Optional description of the tag."
+                    "description": "Optional description of the tag. Omission clears the stored description to an empty string."
                   },
                   "update_by": {
                     "type": "string",
@@ -95,8 +95,7 @@
                   "type": "object",
                   "properties": {
                     "lists": {
-                      "type": "integer",
-                      "description": "Number of rows updated (legacy key name). Typically `1`."
+                      "$ref": "#/components/schemas/Tag"
                     },
                     "message": {
                       "type": "string",
@@ -105,8 +104,13 @@
                   }
                 },
                 "example": {
-                  "lists": 1,
-                  "message": "Successfully saved the tag."
+                  "lists": {
+                    "id": 42,
+                    "title": "Premium Customer",
+                    "slug": "premium-customer",
+                    "description": "Updated description for premium customers"
+                  },
+                  "message": "The tag has been saved."
                 }
               }
             }
