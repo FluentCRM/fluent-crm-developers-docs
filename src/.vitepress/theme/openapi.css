@@ -64,21 +64,20 @@
   display: none !important;
 }
 
-/* The OpenAPI renderer leaves an empty label on optional schema fields. */
-.OAPath .flex-grow:has(+ span.text-red-800.text-xs:not(:empty)) {
-  display: none;
+/* Keep request requirements together above the interactive reference. */
+.api-required-inputs {
+  border-left: 2px solid var(--vp-c-brand-1);
+  padding-left: 1rem;
 }
 
-.OAPath span.text-red-800.text-xs:not(:empty),
-.OAPath .flex-row > div + span.text-sm.text-destructive {
-  align-self: center;
-  padding: 0 0.45em;
-  border-radius: 0.3rem;
-  background-color: var(--vp-c-danger-soft);
-  color: var(--vp-c-danger-1);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.5;
+.vp-doc .api-required-inputs p,
+.vp-doc .api-required-inputs ul {
+  margin: 0;
+}
+
+.vp-doc .api-required-inputs ul {
+  list-style: none;
+  padding: 0;
 }
 
 /* Playground parameters spacing */

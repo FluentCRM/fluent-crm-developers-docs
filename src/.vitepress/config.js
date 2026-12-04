@@ -1,3 +1,4 @@
+import { operationMarkdown } from './operation-markdown.js'
 import dbSchemaSidebar from './sidebars/db-schema.js'
 import globalFunctionsSidebar from './sidebars/global-functions.js'
 import hooksSidebar from './sidebars/hooks.js'
@@ -33,7 +34,7 @@ globalThis.fetch = function (input, init) {
 }
 
 function stripFrontmatter(content) {
-    return content.replace(/^---[\s\S]*?---\s*/, '').trim()
+    return operationMarkdown(content, true).replace(/^---[\s\S]*?---\s*/, '').trim()
 }
 
 // Vite plugin: serve /raw/*.md as plain text in dev mode
@@ -63,12 +64,20 @@ function rawMarkdownPlugin() {
 export default withMermaid(defineConfig({
     ignoreDeadLinks: false,
 
+    markdown: {
+        config(md) {
+            md.core.ruler.before('block', 'operation-required-inputs', state => {
+                state.src = operationMarkdown(state.src)
+            })
+        }
+    },
+
     // Keep base64 for client-side "Copy for LLM"
     transformPageData(pageData) {
         try {
             const filePath = path.resolve(srcDir, pageData.relativePath)
             const content = fs.readFileSync(filePath, 'utf-8')
-            pageData.rawMarkdownB64 = Buffer.from(content).toString('base64')
+            pageData.rawMarkdownB64 = Buffer.from(stripFrontmatter(content)).toString('base64')
         } catch {
             pageData.rawMarkdownB64 = ''
         }
