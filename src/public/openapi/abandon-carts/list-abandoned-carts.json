@@ -27,7 +27,7 @@
       "get": {
         "operationId": "listAbandonedCarts",
         "summary": "GET List Abandoned Carts",
-        "description": "Retrieve a paginated list of abandoned carts with subscriber and automation data. Includes information about enabled cart-recovery drivers and whether automation funnels are configured.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels` or `fcrm_write_funnels` \u2014 which one applies depends on the action being performed.\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Retrieve a paginated list of abandoned carts with subscriber and automation data. Includes information about enabled cart-recovery drivers and whether automation funnels are configured. Enabling abandoned cart tracking creates the cart table. On 3.3.5, a request that queries this table before it exists can return HTTP 500. Turning tracking off later leaves the table in place.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels`\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Abandon Carts"
         ],
@@ -195,6 +195,20 @@
                       "logo": "https://example.com/woo-logo.png"
                     }
                   }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The cart table may be missing if tracking has never been enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "plugin_exception",
+                  "message": "An internal error occurred."
                 }
               }
             }

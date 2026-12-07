@@ -27,7 +27,7 @@
       "put": {
         "operationId": "updateFunnelLabels",
         "summary": "PUT Update Funnel Labels",
-        "description": "Attach or detach labels from a specific automation funnel. Use the `action` parameter to specify whether to attach or detach the provided label IDs.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels` or `fcrm_write_funnels` \u2014 which one applies depends on the action being performed.\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Use `attach` to add labels, `detach` to remove specific labels, or `sync` to replace all funnel labels with the supplied IDs. With `sync`, an empty array clears the labels.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_write_funnels`\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Funnels"
         ],
@@ -62,13 +62,14 @@
                     "type": "string",
                     "enum": [
                       "attach",
-                      "detach"
+                      "detach",
+                      "sync"
                     ],
-                    "description": "Whether to attach or detach the labels."
+                    "description": "How to update the funnel labels."
                   },
                   "label_ids": {
                     "type": "array",
-                    "description": "Array of label IDs to attach or detach.",
+                    "description": "Label IDs to add, remove, or use as the complete replacement set.",
                     "items": {
                       "type": "integer"
                     }
