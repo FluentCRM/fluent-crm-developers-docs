@@ -27,7 +27,7 @@
       "get": {
         "operationId": "listUsers",
         "summary": "GET List WordPress Users",
-        "description": "Retrieve a list of WordPress users filtered by role. Returns user ID, display name, and email by default. Useful for previewing users before importing them as contacts.\n\n<!-- fc:access -->\n\n**Required capability:** `list_users`\n\n_Enforced by `UsersPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Retrieve a list of WordPress users filtered by role. Returns user ID, display name, and email by default. Useful for previewing users before importing them as contacts. To preview several roles in 3.3.5, query one role per request. The separate WordPress user import endpoint accepts multiple roles.\n\n<!-- fc:access -->\n\n**Required capability:** `list_users`\n\n_Enforced by `UsersPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Users"
         ],
@@ -38,15 +38,13 @@
         ],
         "parameters": [
           {
-            "name": "roles[]",
+            "name": "roles",
             "in": "query",
             "required": false,
-            "description": "WordPress user roles to filter by.",
+            "description": "Filter by one WordPress role slug, for example `?roles=subscriber`. In 3.3.5, sending `roles[]` as an array can return zero users even when the role has matches.",
             "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string",
+              "example": "subscriber"
             }
           },
           {

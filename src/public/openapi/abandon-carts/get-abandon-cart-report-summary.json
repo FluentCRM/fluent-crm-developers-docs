@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getAbandonCartReportSummary",
         "summary": "GET Get Abandon Cart Report Summary",
-        "description": "Retrieve a summary of abandoned cart metrics including recovered, processing, lost, draft, and opt-out revenue with counts. Also includes the overall recovery rate.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels` or `fcrm_write_funnels` \u2014 which one applies depends on the action being performed.\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Retrieve a summary of abandoned cart metrics including recovered, processing, lost, draft, and opt-out revenue with counts. Also includes the overall recovery rate. Enabling abandoned cart tracking creates the cart table. On 3.3.5, a request that queries this table before it exists can return HTTP 500. Turning tracking off later leaves the table in place.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels`\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Abandon Carts"
         ],
@@ -120,6 +120,20 @@
                       "count": ""
                     }
                   }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The cart table may be missing if tracking has never been enabled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "plugin_exception",
+                  "message": "An internal error occurred."
                 }
               }
             }

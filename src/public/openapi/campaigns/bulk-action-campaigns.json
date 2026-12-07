@@ -27,7 +27,7 @@
       "post": {
         "operationId": "bulkActionCampaigns",
         "summary": "POST Bulk Action Campaigns",
-        "description": "Perform a bulk action on multiple campaigns. Supported actions: `delete_campaigns` to permanently delete selected campaigns and all associated data, `apply_labels` to attach labels to selected campaigns. The action applies only to the ids in `campaign_ids`; there is no \"all campaigns\" mode.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_email_delete`\n\n_Enforced by `CampaignPolicy::handleBulkAction()`._\n\n<!-- /fc:access -->",
+        "description": "Perform a bulk action on multiple campaigns. Supported actions: `delete_campaigns` to permanently delete selected campaigns and all associated data, `apply_labels` to attach labels to selected campaigns. The action applies only to the ids in `campaign_ids`; there is no \"all campaigns\" mode. To add labels to one campaign, send `{\"action_name\":\"apply_labels\",\"campaign_ids\":[42],\"labels\":[7]}`. To apply the same labels to several campaigns, include their IDs in `campaign_ids`. Existing labels are preserved.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_emails`. Deleting campaigns also requires `fcrm_manage_email_delete`.\n\n_Enforced by `CampaignPolicy::handleBulkAction()`._\n\n<!-- /fc:access -->",
         "tags": [
           "Campaigns"
         ],
@@ -72,11 +72,12 @@
                 }
               },
               "example": {
-                "action_name": "delete_campaigns",
+                "action_name": "apply_labels",
                 "campaign_ids": [
-                  5,
-                  8,
-                  12
+                  42
+                ],
+                "labels": [
+                  7
                 ]
               }
             }
@@ -96,7 +97,7 @@
                   }
                 },
                 "example": {
-                  "message": "Selected campaigns have been permanently deleted"
+                  "message": "The labels have been applied."
                 }
               }
             }

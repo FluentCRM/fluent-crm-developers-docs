@@ -27,7 +27,7 @@
       "put": {
         "operationId": "updateCampaignLabels",
         "summary": "PUT Update Campaign Labels",
-        "description": "Update the labels (tags/categories) attached to a campaign. Currently supports the `detach` action to remove specified labels from the campaign.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_emails` or `fcrm_manage_emails` \u2014 which one applies depends on the action being performed.\n\n_Enforced by `CampaignPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "description": "Remove campaign labels with `action: \"detach\"`. To add labels, send `POST /campaigns/do-bulk-action` with `{\"action_name\":\"apply_labels\",\"campaign_ids\":[42],\"labels\":[7]}`. Use this bulk endpoint even for a single campaign. In 3.3.5, sending `attach` or `sync` to this PUT endpoint returns HTTP 200 without changing the campaign labels.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_manage_emails`\n\n_Enforced by `CampaignPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
         "tags": [
           "Campaigns"
         ],
@@ -98,7 +98,7 @@
                   }
                 },
                 "example": {
-                  "message": "Labels has been updated"
+                  "message": "Labels have been updated"
                 }
               }
             }
