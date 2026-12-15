@@ -1,0 +1,398 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/lost-reasons/reorder": {
+      "post": {
+        "operationId": "reorderLostReasons",
+        "summary": "Reorder lost reasons",
+        "description": "Puts the reasons in the order given. Every id must exist. Reasons left out keep their position.\n\n<!-- fpl:access -->\n\n**Required permission:** `pipelines/manage`, granted by `fpl_manage_pipelines` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Lost Reasons"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Reason ids in the new order."
+                  }
+                },
+                "required": [
+                  "ids"
+                ]
+              },
+              "example": {
+                "ids": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Every reason in the new order, with usage counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LostReason"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 2,
+                      "title": "Lost to competitor",
+                      "slug": "lost-to-competitor",
+                      "position": "65536.0000000000",
+                      "is_active": true,
+                      "deal_count": 0
+                    },
+                    {
+                      "id": 1,
+                      "title": "Price too high",
+                      "slug": "price-too-high",
+                      "position": "131072.0000000000",
+                      "is_active": true,
+                      "deal_count": 6
+                    },
+                    {
+                      "id": 3,
+                      "title": "No budget",
+                      "slug": "no-budget",
+                      "position": "196608.0000000000",
+                      "is_active": true,
+                      "deal_count": 1
+                    }
+                  ],
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: validation failed; data.errors lists the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "Pipeline": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pipeline id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Pipeline name, up to 192 characters."
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL-safe name, unique across pipelines."
+          },
+          "description": {
+            "type": "string",
+            "description": "Free text.",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code every deal in this pipeline is valued in."
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key, as a decimal string. Lower comes first."
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Whether this is the default pipeline. Exactly one active pipeline is the default."
+          },
+          "visibility": {
+            "type": "string",
+            "description": "Who may use the pipeline: `everyone`, `members` (only the people on its access list) or `owner_only` (only the user who created it). Users with `fpl_manage_settings` always see every pipeline.",
+            "enum": [
+              "everyone",
+              "members",
+              "owner_only"
+            ]
+          },
+          "default_rotting_days": {
+            "type": "integer",
+            "description": "Rotting threshold for stages that do not set their own. `null` or `0` means deals never rot.",
+            "nullable": true
+          },
+          "settings": {
+            "type": "object",
+            "description": "Free-form settings object.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Whether the pipeline belongs to the sample data."
+          },
+          "created_by": {
+            "type": "string",
+            "description": "WordPress user id of the creator. Note: returned as a numeric string, unlike the other ids.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the pipeline was archived (RFC 3339, UTC), or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "stage_count": {
+            "type": "integer",
+            "description": "Number of active stages. Present only in the list response."
+          },
+          "currency_locked": {
+            "type": "boolean",
+            "description": "`true` once the pipeline has any deal; the currency can no longer change."
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Stage"
+            },
+            "description": "Active stages in board order. Present only when requested with `with=stages`, and on create."
+          }
+        }
+      },
+      "Stage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Stage id."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "The pipeline the stage belongs to."
+          },
+          "title": {
+            "type": "string",
+            "description": "Stage name, up to 192 characters."
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL-safe name, unique within the pipeline."
+          },
+          "type": {
+            "type": "string",
+            "description": "`open` for a working stage; `won` and `lost` are the terminal stages.",
+            "enum": [
+              "open",
+              "won",
+              "lost"
+            ]
+          },
+          "probability": {
+            "type": "string",
+            "description": "Win probability for deals in this stage, 0 to 100, as a decimal string such as `\"25.00\"`. Deals with a `null` probability inherit it."
+          },
+          "rotting_days": {
+            "type": "integer",
+            "description": "Days without activity before a deal here is rotting. `null` inherits the pipeline's `default_rotting_days`; `0` never rots.",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "description": "Colour label, up to 20 characters.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the pipeline, as a decimal string. Lower comes first."
+          },
+          "settings": {
+            "type": "object",
+            "description": "Free-form settings object.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the stage was archived (RFC 3339, UTC), or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          }
+        }
+      },
+      "LostReason": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Lost reason id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Reason shown in the Lost dialog, up to 192 characters."
+          },
+          "slug": {
+            "type": "string",
+            "description": "URL-safe name, unique across reasons."
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key, as a decimal string. Lower comes first."
+          },
+          "is_active": {
+            "type": "boolean",
+            "description": "Archived reasons are `false`: they stay on old deals but cannot be chosen."
+          },
+          "deal_count": {
+            "type": "integer",
+            "description": "How many deals were lost with this reason. Present only in the settings listing and in write responses."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}
