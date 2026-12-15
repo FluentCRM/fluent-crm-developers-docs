@@ -32,7 +32,8 @@ export default [
             { text: 'Pipelines & Stages', link: '/fluent-pipeline/database/pipelines' },
             { text: 'Deals', link: '/fluent-pipeline/database/deals' },
             { text: 'Activities', link: '/fluent-pipeline/database/activities' },
-            { text: 'Contacts & Organizations', link: '/fluent-pipeline/database/contacts' }
+            { text: 'Contacts & Organizations', link: '/fluent-pipeline/database/contacts' },
+            { text: 'Reports & Notifications', link: '/fluent-pipeline/database/reports' }
         ]
     }
 ]

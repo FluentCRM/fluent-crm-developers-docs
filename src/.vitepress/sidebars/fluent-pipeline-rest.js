@@ -118,6 +118,29 @@ export default [
         ]
     },
     {
+        text: 'Reports (2)',
+        collapsed: true,
+        items: [
+            { text: 'Export Report <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/reports/export-report' },
+            { text: 'Get Report <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/reports/get-report' },
+        ]
+    },
+    {
+        text: 'Me (9)',
+        collapsed: true,
+        items: [
+            { text: 'Get My Account <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/me/get-my-account' },
+            { text: 'Get My Notification Settings <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/me/get-my-notification-settings' },
+            { text: 'Get My Preferences <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/me/get-my-preferences' },
+            { text: 'Get Notifications <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/me/get-notifications' },
+            { text: 'List Team <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/me/list-team' },
+            { text: 'Mark Notifications Read <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/me/mark-notifications-read' },
+            { text: 'Update My Account <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/me/update-my-account' },
+            { text: 'Update My Notification Settings <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/me/update-my-notification-settings' },
+            { text: 'Update My Preferences <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/me/update-my-preferences' },
+        ]
+    },
+    {
         text: 'Lost Reasons (9)',
         collapsed: true,
         items: [

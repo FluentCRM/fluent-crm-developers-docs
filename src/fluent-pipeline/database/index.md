@@ -37,3 +37,4 @@ Reading these tables directly is fine. Writing them directly is not: deal values
 - [Deals](/fluent-pipeline/database/deals): `fpl_deals`, `fpl_stage_transitions`, `fpl_deal_items`, `fpl_deal_contacts`
 - [Activities](/fluent-pipeline/database/activities): `fpl_activities`, `fpl_files`
 - [Contacts & Organizations](/fluent-pipeline/database/contacts): `fpl_contacts`, `fpl_organizations`
+- [Reports & Notifications](/fluent-pipeline/database/reports): `fpl_snapshots`, `fpl_notifications`, `fpl_notification_state`
