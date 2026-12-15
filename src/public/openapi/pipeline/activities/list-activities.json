@@ -1,0 +1,1026 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/activities": {
+      "get": {
+        "operationId": "listActivities",
+        "summary": "List activities",
+        "description": "Activities the current user can see. System entries and deleted activities are left out. Filter with top-level parameters or the same keys under `filters[...]`; values that do not fit are ignored.\n\n<!-- fpl:access -->\n\n**Required permission:** `activities/view`, granted by `fpl_view_own_deals` or `fpl_view_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Activities"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Rows per page. Out-of-range values fall back to 25 or 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "object_type",
+            "in": "query",
+            "description": "Only activities on this kind of record.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "deal",
+                "contact",
+                "organization"
+              ]
+            }
+          },
+          {
+            "name": "object_id",
+            "in": "query",
+            "description": "Only activities on this record. Use with `object_type`.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Only this type.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "task",
+                "call",
+                "meeting",
+                "email",
+                "note"
+              ]
+            }
+          },
+          {
+            "name": "assigned_to",
+            "in": "query",
+            "description": "Only activities assigned to this user id.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "incomplete",
+            "in": "query",
+            "description": "Any non-empty value: only open activities.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "due",
+            "in": "query",
+            "description": "Open, dated activities due `overdue` (before today), `today` or `upcoming` (from tomorrow), in the site's time zone.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "overdue",
+                "today",
+                "upcoming"
+              ]
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "The same keys as an object: `filters[type]=call`.",
+            "required": false,
+            "schema": {
+              "type": "object"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort column. Default `created_at`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "due_at",
+                "completed_at",
+                "title",
+                "type"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "`asc` or `desc` (default).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of activities.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ActivityListed"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "description": "Total matching rows."
+                        },
+                        "page": {
+                          "type": "integer",
+                          "description": "Current page, from 1."
+                        },
+                        "per_page": {
+                          "type": "integer",
+                          "description": "Rows per page."
+                        },
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 678,
+                      "object_type": "deal",
+                      "object_id": 557,
+                      "type": "call",
+                      "title": "Overlap repro call 4 (10:45)",
+                      "description": null,
+                      "due_at": "2026-12-16T04:45:00+00:00",
+                      "completed_at": null,
+                      "duration_minutes": 15,
+                      "outcome": null,
+                      "assigned_to": 1,
+                      "is_system": false,
+                      "source": "manual",
+                      "source_id": null,
+                      "is_sample": false,
+                      "created_by": 1,
+                      "archived_at": null,
+                      "created_at": "2026-12-15T09:51:00+00:00",
+                      "updated_at": "2026-12-15T09:51:00+00:00",
+                      "due_has_time": true,
+                      "remind_at": null,
+                      "reminded_at": null,
+                      "pinned_at": null,
+                      "priority": null,
+                      "contact_id": null,
+                      "location": null,
+                      "video_url": null,
+                      "details": null,
+                      "description_html": null,
+                      "due_date": "2026-12-16"
+                    }
+                  ],
+                  "meta": {
+                    "total": 56,
+                    "page": 1,
+                    "per_page": 1,
+                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "Activity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Activity id."
+          },
+          "object_type": {
+            "type": "string",
+            "description": "What the activity is on.",
+            "enum": [
+              "deal",
+              "contact",
+              "organization"
+            ]
+          },
+          "object_id": {
+            "type": "integer",
+            "description": "Id of that deal, Pipeline contact or organization."
+          },
+          "type": {
+            "type": "string",
+            "description": "`task`, `call`, `meeting`, `email` or `note`; `file` for an upload; `system` for entries the plugin writes itself (stage changes and the like)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 255 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Body as stored. For notes, sanitised HTML.",
+            "nullable": true
+          },
+          "due_at": {
+            "type": "string",
+            "description": "When it is due (RFC 3339, UTC). For an all-day item, 23:59:59 of the day in the site's time zone.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "When it was done, or `null` while open.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Length in minutes.",
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Result of a call, meeting or sent email.",
+            "nullable": true
+          },
+          "assigned_to": {
+            "type": "integer",
+            "description": "WordPress user id of the assignee.",
+            "nullable": true
+          },
+          "is_system": {
+            "type": "boolean",
+            "description": "Written by the plugin; read-only."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, such as `manual`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was deleted (archived).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "due_has_time": {
+            "type": "boolean",
+            "description": "`false` for an all-day item: show `due_date`, not the time."
+          },
+          "remind_at": {
+            "type": "string",
+            "description": "When to remind the assignee.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reminded_at": {
+            "type": "string",
+            "description": "When the reminder went out.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pinned_at": {
+            "type": "string",
+            "description": "When the note was pinned, or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The Pipeline contact it involves.",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "description": "Where it takes place.",
+            "nullable": true
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Meeting link.",
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "description": "For system entries: what happened, such as `{event: \"stage_changed\", from_stage_id, to_stage_id, \u2026}`. `null` otherwise.",
+            "nullable": true
+          },
+          "description_html": {
+            "type": "string",
+            "description": "The body as safe HTML to display. `null` for system entries.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "The due date in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "ActivityListed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Activity id."
+          },
+          "object_type": {
+            "type": "string",
+            "description": "What the activity is on.",
+            "enum": [
+              "deal",
+              "contact",
+              "organization"
+            ]
+          },
+          "object_id": {
+            "type": "integer",
+            "description": "Id of that deal, Pipeline contact or organization."
+          },
+          "type": {
+            "type": "string",
+            "description": "`task`, `call`, `meeting`, `email` or `note`; `file` for an upload; `system` for entries the plugin writes itself (stage changes and the like)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 255 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Body as stored. For notes, sanitised HTML.",
+            "nullable": true
+          },
+          "due_at": {
+            "type": "string",
+            "description": "When it is due (RFC 3339, UTC). For an all-day item, 23:59:59 of the day in the site's time zone.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "When it was done, or `null` while open.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Length in minutes.",
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Result of a call, meeting or sent email.",
+            "nullable": true
+          },
+          "assigned_to": {
+            "type": "integer",
+            "description": "WordPress user id of the assignee.",
+            "nullable": true
+          },
+          "is_system": {
+            "type": "boolean",
+            "description": "Written by the plugin; read-only."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, such as `manual`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was deleted (archived).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "due_has_time": {
+            "type": "boolean",
+            "description": "`false` for an all-day item: show `due_date`, not the time."
+          },
+          "remind_at": {
+            "type": "string",
+            "description": "When to remind the assignee.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reminded_at": {
+            "type": "string",
+            "description": "When the reminder went out.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pinned_at": {
+            "type": "string",
+            "description": "When the note was pinned, or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The Pipeline contact it involves.",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "description": "Where it takes place.",
+            "nullable": true
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Meeting link.",
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "description": "For system entries: what happened, such as `{event: \"stage_changed\", from_stage_id, to_stage_id, \u2026}`. `null` otherwise.",
+            "nullable": true
+          },
+          "description_html": {
+            "type": "string",
+            "description": "The body as safe HTML to display. `null` for system entries.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "The due date in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "file": {
+            "type": "object",
+            "description": "Present when the entry is a `file`, in lists and the timeline.",
+            "properties": {
+              "mime_type": {
+                "type": "string",
+                "description": "MIME type."
+              },
+              "size": {
+                "type": "integer",
+                "description": "Bytes."
+              }
+            }
+          }
+        }
+      },
+      "TimelineItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Activity id."
+          },
+          "object_type": {
+            "type": "string",
+            "description": "What the activity is on.",
+            "enum": [
+              "deal",
+              "contact",
+              "organization"
+            ]
+          },
+          "object_id": {
+            "type": "integer",
+            "description": "Id of that deal, Pipeline contact or organization."
+          },
+          "type": {
+            "type": "string",
+            "description": "`task`, `call`, `meeting`, `email` or `note`; `file` for an upload; `system` for entries the plugin writes itself (stage changes and the like)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 255 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Body as stored. For notes, sanitised HTML.",
+            "nullable": true
+          },
+          "due_at": {
+            "type": "string",
+            "description": "When it is due (RFC 3339, UTC). For an all-day item, 23:59:59 of the day in the site's time zone.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "When it was done, or `null` while open.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Length in minutes.",
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Result of a call, meeting or sent email.",
+            "nullable": true
+          },
+          "assigned_to": {
+            "type": "integer",
+            "description": "WordPress user id of the assignee.",
+            "nullable": true
+          },
+          "is_system": {
+            "type": "boolean",
+            "description": "Written by the plugin; read-only."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, such as `manual`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was deleted (archived).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "due_has_time": {
+            "type": "boolean",
+            "description": "`false` for an all-day item: show `due_date`, not the time."
+          },
+          "remind_at": {
+            "type": "string",
+            "description": "When to remind the assignee.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reminded_at": {
+            "type": "string",
+            "description": "When the reminder went out.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pinned_at": {
+            "type": "string",
+            "description": "When the note was pinned, or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The Pipeline contact it involves.",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "description": "Where it takes place.",
+            "nullable": true
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Meeting link.",
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "description": "For system entries: what happened, such as `{event: \"stage_changed\", from_stage_id, to_stage_id, \u2026}`. `null` otherwise.",
+            "nullable": true
+          },
+          "description_html": {
+            "type": "string",
+            "description": "The body as safe HTML to display. `null` for system entries.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "The due date in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "file": {
+            "type": "object",
+            "description": "Present when the entry is a `file`, in lists and the timeline.",
+            "properties": {
+              "mime_type": {
+                "type": "string",
+                "description": "MIME type."
+              },
+              "size": {
+                "type": "integer",
+                "description": "Bytes."
+              }
+            }
+          },
+          "timeline_at": {
+            "type": "string",
+            "description": "Its place on the timeline: `completed_at`, else `created_at`.",
+            "format": "date-time"
+          }
+        }
+      },
+      "ActivityWriteResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Activity id."
+          },
+          "object_type": {
+            "type": "string",
+            "description": "What the activity is on.",
+            "enum": [
+              "deal",
+              "contact",
+              "organization"
+            ]
+          },
+          "object_id": {
+            "type": "integer",
+            "description": "Id of that deal, Pipeline contact or organization."
+          },
+          "type": {
+            "type": "string",
+            "description": "`task`, `call`, `meeting`, `email` or `note`; `file` for an upload; `system` for entries the plugin writes itself (stage changes and the like)."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 255 characters."
+          },
+          "description": {
+            "type": "string",
+            "description": "Body as stored. For notes, sanitised HTML.",
+            "nullable": true
+          },
+          "due_at": {
+            "type": "string",
+            "description": "When it is due (RFC 3339, UTC). For an all-day item, 23:59:59 of the day in the site's time zone.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "completed_at": {
+            "type": "string",
+            "description": "When it was done, or `null` while open.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "description": "Length in minutes.",
+            "nullable": true
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Result of a call, meeting or sent email.",
+            "nullable": true
+          },
+          "assigned_to": {
+            "type": "integer",
+            "description": "WordPress user id of the assignee.",
+            "nullable": true
+          },
+          "is_system": {
+            "type": "boolean",
+            "description": "Written by the plugin; read-only."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from, such as `manual`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id.",
+            "nullable": true
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was deleted (archived).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "due_has_time": {
+            "type": "boolean",
+            "description": "`false` for an all-day item: show `due_date`, not the time."
+          },
+          "remind_at": {
+            "type": "string",
+            "description": "When to remind the assignee.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reminded_at": {
+            "type": "string",
+            "description": "When the reminder went out.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pinned_at": {
+            "type": "string",
+            "description": "When the note was pinned, or `null`.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "priority": {
+            "type": "string",
+            "description": "Priority.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The Pipeline contact it involves.",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "description": "Where it takes place.",
+            "nullable": true
+          },
+          "video_url": {
+            "type": "string",
+            "description": "Meeting link.",
+            "nullable": true
+          },
+          "details": {
+            "type": "object",
+            "description": "For system entries: what happened, such as `{event: \"stage_changed\", from_stage_id, to_stage_id, \u2026}`. `null` otherwise.",
+            "nullable": true
+          },
+          "description_html": {
+            "type": "string",
+            "description": "The body as safe HTML to display. `null` for system entries.",
+            "nullable": true
+          },
+          "due_date": {
+            "type": "string",
+            "description": "The due date in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "deal": {
+            "type": "object",
+            "nullable": true,
+            "description": "The deal after the change (the Deal object), or `null` when the activity is not on a deal."
+          },
+          "affected_deals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "description": "Every deal whose activity dates were recalculated: two when an activity moves between deals."
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

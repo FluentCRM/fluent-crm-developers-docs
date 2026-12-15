@@ -20,7 +20,8 @@ export default [
         items: [
             { text: 'Overview', link: '/fluent-pipeline/hooks/' },
             { text: 'Pipelines & Stages', link: '/fluent-pipeline/hooks/actions/pipelines' },
-            { text: 'Deals', link: '/fluent-pipeline/hooks/actions/deals' }
+            { text: 'Deals', link: '/fluent-pipeline/hooks/actions/deals' },
+            { text: 'Activities', link: '/fluent-pipeline/hooks/actions/activities' }
         ]
     },
     {
@@ -28,7 +29,8 @@ export default [
         items: [
             { text: 'Overview', link: '/fluent-pipeline/database/' },
             { text: 'Pipelines & Stages', link: '/fluent-pipeline/database/pipelines' },
-            { text: 'Deals', link: '/fluent-pipeline/database/deals' }
+            { text: 'Deals', link: '/fluent-pipeline/database/deals' },
+            { text: 'Activities', link: '/fluent-pipeline/database/activities' }
         ]
     }
 ]

@@ -73,6 +73,25 @@ export default [
         ]
     },
     {
+        text: 'Activities (13)',
+        collapsed: true,
+        items: [
+            { text: 'Download Activity File <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/download-activity-file' },
+            { text: 'Get Activity <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/get-activity' },
+            { text: 'Get Activity Calendar <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/get-calendar' },
+            { text: 'Get Deal Timeline <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/get-deal-timeline' },
+            { text: 'Get My Day <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/get-my-day' },
+            { text: 'List Activities <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/activities/list-activities' },
+            { text: 'Complete Activity <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/activities/complete-activity' },
+            { text: 'Create Activity <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/activities/create-activity' },
+            { text: 'Send Deal Email <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/activities/send-deal-email' },
+            { text: 'Upload Deal File <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/activities/upload-deal-file' },
+            { text: 'Replace Activity <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/activities/update-activity' },
+            { text: 'Update Activity <badge type="info">PATCH</badge>', link: '/fluent-pipeline/rest-api/operations/activities/patch-activity' },
+            { text: 'Delete Activity <badge type="danger">DELETE</badge>', link: '/fluent-pipeline/rest-api/operations/activities/delete-activity' },
+        ]
+    },
+    {
         text: 'Lost Reasons (9)',
         collapsed: true,
         items: [
