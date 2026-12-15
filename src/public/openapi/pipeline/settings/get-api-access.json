@@ -1,0 +1,195 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/settings/api": {
+      "get": {
+        "operationId": "getApiAccess",
+        "summary": "Get API and MCP access",
+        "description": "How tools connect: whether FluentCRM's MCP server is on and which Pipeline tools it offers, a ready MCP client configuration (with placeholders, never credentials), whether WordPress application passwords are available, and the team's application passwords by name and last use. No secret is returned.\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "API access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "mcp": {
+                          "type": "object",
+                          "description": "`{enabled, abilities_api, endpoint, tools: [{name, label, readonly}], settings_url, snippet}`."
+                        },
+                        "rest": {
+                          "type": "object",
+                          "description": "`{app_passwords_available, profile_url}`."
+                        },
+                        "connected": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "Team members' application passwords: `{user_id, user_name, app_name, last_used, profile_url}`, most recently used first."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "mcp": {
+                      "enabled": true,
+                      "abilities_api": true,
+                      "endpoint": "https://example.com/wp-json/fluent-crm/mcp",
+                      "tools": [
+                        {
+                          "name": "fluent-pipeline/find-deals",
+                          "label": "Find deals",
+                          "readonly": true
+                        },
+                        {
+                          "name": "fluent-pipeline/get-deal",
+                          "label": "Read a deal and its history",
+                          "readonly": true
+                        },
+                        {
+                          "name": "fluent-pipeline/create-deal",
+                          "label": "Create a deal",
+                          "readonly": false
+                        }
+                      ],
+                      "settings_url": "https://example.com/wp-admin/admin.php?page=fluentcrm-admin#/settings/mcp_settings",
+                      "snippet": "{\n    \"mcpServers\": {\n        \"fluent-crm\": {\n            \"command\": \"npx\",\n            \"args\": [\n                \"-y\",\n                \"@automattic/mcp-wordpress-remote@latest\"\n            ],\n            \"env\": {\n                \"WP_API_URL\": \"https://example.com/wp-json/fluent-crm/mcp\",\n                \"WP_API_USERNAME\": \"<your-username>\",\n                \"WP_API_PASSWORD\": \"<your-application-password>\",\n                \"OAUTH_ENABLED\": \"false\"\n            }\n        }\n    }\n}"
+                    },
+                    "rest": {
+                      "app_passwords_available": false,
+                      "profile_url": "https://example.com/wp-admin/profile.php#application-passwords-section"
+                    },
+                    "connected": [
+                      {
+                        "user_id": 7,
+                        "user_name": "Jamie Rivera",
+                        "app_name": "Zapier",
+                        "last_used": "2026-12-14T08:20:00Z",
+                        "profile_url": "https://example.com/wp-admin/user-edit.php?user_id=7#application-passwords-section"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

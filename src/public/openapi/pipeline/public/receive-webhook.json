@@ -1,0 +1,201 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/pipeline/inbound/{token}": {
+      "post": {
+        "operationId": "receiveWebhook",
+        "summary": "Send a lead to an incoming webhook",
+        "description": "Creates a deal from a lead. **No authentication**: the secret token in the URL is the credential. Send JSON or form fields.\n\nThe deal goes to the webhook's pipeline and stage and gets its owner. `name`, `email`, `phone`, `company` and `note` are saved together as a note on the deal; no FluentCRM contact or organization is created. Every request makes a new deal: nothing is de-duplicated.\n\nLimited to 30 requests a minute per webhook (429 `fpl_rate_limited`). An unknown or revoked token is 404. A `value` that is not a plain number in the pipeline's currency is 422 (`value` / `money`).\n\nFires `fluent_pipeline/deal_created` and `activity_created`, with `context.source` `api` and `context.source_id` the webhook id. The deal's own `source` is `webhook`.\n\n<!-- fpl:access -->\n\n**Authentication:** none. This is a public endpoint.\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Public"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "description": "The webhook's secret: 48 hexadecimal characters.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Deal title. Default: `company \u2014 name`. Required if both are empty."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The person's name."
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "Their email."
+                  },
+                  "phone": {
+                    "type": "string",
+                    "description": "Their phone."
+                  },
+                  "company": {
+                    "type": "string",
+                    "description": "Their company."
+                  },
+                  "value": {
+                    "type": "string",
+                    "description": "Deal value in **major units** of the pipeline's currency, like `1250.50`."
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Free text, up to 10,000 characters."
+                  },
+                  "utm_source": {
+                    "type": "string",
+                    "description": "Saved on the deal."
+                  },
+                  "utm_medium": {
+                    "type": "string",
+                    "description": "Saved on the deal."
+                  },
+                  "utm_campaign": {
+                    "type": "string",
+                    "description": "Saved on the deal."
+                  }
+                }
+              },
+              "example": {
+                "name": "Priya Shah",
+                "email": "priya@northstar.example",
+                "company": "Northstar Studio",
+                "value": "4800",
+                "note": "Wants a quote for a site redesign.",
+                "utm_source": "google"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new deal's id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "description": "Deal id."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": 612
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "fpl_rate_limited: more than 30 requests this minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

@@ -141,6 +141,31 @@ export default [
         ]
     },
     {
+        text: 'Settings (6)',
+        collapsed: true,
+        items: [
+            { text: 'Get API Access <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/settings/get-api-access' },
+            { text: 'Get Notification Defaults <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/settings/get-notification-defaults' },
+            { text: 'Get Settings <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/settings/get-settings' },
+            { text: 'Send Test Notification <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/settings/send-test-notification' },
+            { text: 'Update Notification Defaults <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/settings/update-notification-defaults' },
+            { text: 'Update Settings <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/settings/update-settings' },
+        ]
+    },
+    {
+        text: 'Custom Fields (7)',
+        collapsed: true,
+        items: [
+            { text: 'Get Custom Field <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/get-custom-field' },
+            { text: 'List Custom Fields <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/list-custom-fields' },
+            { text: 'Create Custom Field <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/create-custom-field' },
+            { text: 'Reorder Custom Fields <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/reorder-custom-fields' },
+            { text: 'Restore Custom Field <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/restore-custom-field' },
+            { text: 'Update Custom Field <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/update-custom-field' },
+            { text: 'Delete Custom Field <badge type="danger">DELETE</badge>', link: '/fluent-pipeline/rest-api/operations/custom-fields/delete-custom-field' },
+        ]
+    },
+    {
         text: 'Lost Reasons (9)',
         collapsed: true,
         items: [
@@ -156,10 +181,41 @@ export default [
         ]
     },
     {
+        text: 'Team Access (7)',
+        collapsed: true,
+        items: [
+            { text: 'List Roles <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/access/list-roles' },
+            { text: 'List Team Members <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/access/list-members' },
+            { text: 'Search Users <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/access/search-users' },
+            { text: 'Add Team Member <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/access/add-member' },
+            { text: 'Reassign Deals <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/access/reassign-deals' },
+            { text: 'Update Team Member <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/access/update-member' },
+            { text: 'Remove Team Member <badge type="danger">DELETE</badge>', link: '/fluent-pipeline/rest-api/operations/access/remove-member' },
+        ]
+    },
+    {
+        text: 'Webhooks (5)',
+        collapsed: true,
+        items: [
+            { text: 'Get Webhook URL <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/webhooks/get-webhook-url' },
+            { text: 'List Webhooks <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/webhooks/list-webhooks' },
+            { text: 'Create Webhook <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/webhooks/create-webhook' },
+            { text: 'Revoke Webhook <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/webhooks/revoke-webhook' },
+            { text: 'Update Webhook <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/webhooks/update-webhook' },
+        ]
+    },
+    {
         text: 'Export (1)',
         collapsed: true,
         items: [
             { text: 'Export Data <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/export/export-data' },
+        ]
+    },
+    {
+        text: 'Public (1)',
+        collapsed: true,
+        items: [
+            { text: 'Receive Webhook <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/public/receive-webhook' },
         ]
     },
 ]

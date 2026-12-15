@@ -1,0 +1,284 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/access/members": {
+      "get": {
+        "operationId": "listTeamMembers",
+        "summary": "List team members",
+        "description": "Everyone with access: WordPress administrators (always, `locked`) and everyone given access here. `leavers` are people without access who still own open deals, with their totals in minor units, so the deals can be handed over.\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Team Access"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The team.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "members": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/TeamMember"
+                          }
+                        },
+                        "leavers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "`{user_id, name, open_deals, totals: [{currency, value}]}`."
+                        },
+                        "currencies": {
+                          "type": "object",
+                          "description": "Exponent, symbol and name of each currency in `totals`."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "members": [
+                      {
+                        "id": 1,
+                        "name": "Alex Admin",
+                        "email": "admin@example.com",
+                        "wp_role": "Administrator",
+                        "role": "admin",
+                        "sees": "all",
+                        "extras": [],
+                        "locked": true,
+                        "pipelines": null,
+                        "open_deals": 20,
+                        "last_active": "2026-12-15T09:51:06Z",
+                        "granted_at": null
+                      },
+                      {
+                        "id": 7,
+                        "name": "Jamie Rivera",
+                        "email": "jamie@example.com",
+                        "wp_role": "Editor",
+                        "role": "rep",
+                        "sees": "own",
+                        "extras": [],
+                        "locked": false,
+                        "pipelines": null,
+                        "open_deals": 12,
+                        "last_active": "2026-12-15T09:40:00Z",
+                        "granted_at": "2026-10-02T11:00:00Z"
+                      }
+                    ],
+                    "leavers": [
+                      {
+                        "user_id": 15,
+                        "name": "Deleted user #15",
+                        "open_deals": 3,
+                        "totals": [
+                          {
+                            "currency": "USD",
+                            "value": 1250000
+                          }
+                        ]
+                      }
+                    ],
+                    "currencies": {
+                      "USD": {
+                        "exponent": 2,
+                        "symbol": "$",
+                        "name": "US Dollar"
+                      }
+                    }
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "TeamMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "WordPress user id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "wp_role": {
+            "type": "string",
+            "description": "WordPress role, as shown in WordPress."
+          },
+          "role": {
+            "type": "string",
+            "description": "Pipeline role.",
+            "enum": [
+              "admin",
+              "manager",
+              "rep",
+              "viewer"
+            ]
+          },
+          "sees": {
+            "type": "string",
+            "description": "Whose deals they see.",
+            "enum": [
+              "own",
+              "all"
+            ]
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Capabilities added to the role."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "A WordPress administrator: always `admin`, and cannot be changed or removed here."
+          },
+          "pipelines": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Titles of the pipelines they were added to, or `null`."
+          },
+          "open_deals": {
+            "type": "integer",
+            "description": "Open deals they own."
+          },
+          "last_active": {
+            "type": "string",
+            "description": "Last time they used Pipeline (to within 10 minutes).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "granted_at": {
+            "type": "string",
+            "description": "When access was given.",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

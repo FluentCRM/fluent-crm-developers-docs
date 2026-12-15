@@ -1,0 +1,279 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/access/members": {
+      "post": {
+        "operationId": "addTeamMember",
+        "summary": "Give someone access",
+        "description": "Gives a WordPress user access, by `user_id` or `email`. An email with no WordPress account creates one (role Subscriber) and WordPress emails them to set a password; that needs the `create_users` capability (else `email` / `cannot_create_users`).\n\nRoles: `admin` (everything), `manager` (everything but settings and erasing deals), `rep` (their own deals, and reports), `viewer` (reads only). `sees`: `own` or `all`; the default is `own` for a rep and `all` for the others. `extras` add capabilities to a role: `fpl_edit_own_deals`, `fpl_edit_all_deals`, `fpl_delete_deals`, `fpl_view_reports`, `fpl_manage_pipelines`.\n\n422 errors: `role` / `in`, `sees` / `in`, `user_id` / `not_found`, `email` / `email`, `user_id` / `administrator` (administrators always have access), `user_id` / `already_member`.\n\nFires `fluent_pipeline/access_granted`.\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Team Access"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "integer",
+                    "description": "A WordPress user id. Or send `email`."
+                  },
+                  "email": {
+                    "type": "string",
+                    "description": "An email, used when `user_id` is left out."
+                  },
+                  "role": {
+                    "type": "string",
+                    "description": "Default `rep`.",
+                    "enum": [
+                      "admin",
+                      "manager",
+                      "rep",
+                      "viewer"
+                    ]
+                  },
+                  "sees": {
+                    "type": "string",
+                    "description": "Default: the role's.",
+                    "enum": [
+                      "own",
+                      "all"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "email": "sam@example.com",
+                "role": "rep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new member.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TeamMember"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": 9,
+                    "name": "Sam Okafor",
+                    "email": "sam@example.com",
+                    "wp_role": "Author",
+                    "role": "rep",
+                    "sees": "own",
+                    "extras": [],
+                    "locked": false,
+                    "pipelines": null,
+                    "open_deals": 0,
+                    "last_active": null,
+                    "granted_at": "2026-12-15T10:00:00Z"
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: validation failed; data.errors lists the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "TeamMember": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "WordPress user id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "email": {
+            "type": "string",
+            "description": "Email."
+          },
+          "wp_role": {
+            "type": "string",
+            "description": "WordPress role, as shown in WordPress."
+          },
+          "role": {
+            "type": "string",
+            "description": "Pipeline role.",
+            "enum": [
+              "admin",
+              "manager",
+              "rep",
+              "viewer"
+            ]
+          },
+          "sees": {
+            "type": "string",
+            "description": "Whose deals they see.",
+            "enum": [
+              "own",
+              "all"
+            ]
+          },
+          "extras": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Capabilities added to the role."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "A WordPress administrator: always `admin`, and cannot be changed or removed here."
+          },
+          "pipelines": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "string"
+            },
+            "description": "Titles of the pipelines they were added to, or `null`."
+          },
+          "open_deals": {
+            "type": "integer",
+            "description": "Open deals they own."
+          },
+          "last_active": {
+            "type": "string",
+            "description": "Last time they used Pipeline (to within 10 minutes).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "granted_at": {
+            "type": "string",
+            "description": "When access was given.",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

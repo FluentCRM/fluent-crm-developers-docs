@@ -1,0 +1,290 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/settings/notifications": {
+      "put": {
+        "operationId": "updateNotificationDefaults",
+        "summary": "Change notification defaults",
+        "description": "Changes only what you send. People who have not changed a setting themselves follow the new default. The body and its 422 errors are the same as [Update My Notification Settings](/fluent-pipeline/rest-api/operations/me/update-my-notification-settings).\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Settings"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "types": {
+                    "type": "object",
+                    "description": "Per type: `{app, email}`, either key optional."
+                  },
+                  "digest": {
+                    "type": "object",
+                    "description": "`{enabled, hour, days}`, any key optional."
+                  }
+                }
+              },
+              "example": {
+                "types": {
+                  "deal_closed_by_other": {
+                    "email": "digest"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The defaults after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "values": {
+                          "type": "object",
+                          "description": "The workspace defaults: `types` (per type `{app, email}`) and `digest` (`{enabled, hour, days}`)."
+                        },
+                        "team_defaults": {
+                          "type": "object",
+                          "description": "Always `null` here.",
+                          "nullable": true
+                        },
+                        "options": {
+                          "type": "object",
+                          "description": "The email choices each type offers."
+                        },
+                        "timezone": {
+                          "type": "string",
+                          "description": "The site's time zone, which `digest.hour` is in."
+                        },
+                        "from": {
+                          "type": "string",
+                          "description": "The address notification emails come from."
+                        },
+                        "my_email": {
+                          "type": "string",
+                          "description": "The current user's email."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "values": {
+                      "types": {
+                        "deal_assigned": {
+                          "app": true,
+                          "email": "now"
+                        },
+                        "activity_due": {
+                          "app": true,
+                          "email": "now"
+                        },
+                        "activity_overdue": {
+                          "app": true,
+                          "email": "digest"
+                        },
+                        "deal_rotting": {
+                          "app": true,
+                          "email": "digest"
+                        },
+                        "form_deal": {
+                          "app": true,
+                          "email": "now"
+                        },
+                        "deal_closed_by_other": {
+                          "app": true,
+                          "email": "digest"
+                        },
+                        "stage_changed_by_other": {
+                          "app": false,
+                          "email": "off"
+                        },
+                        "pipeline_access": {
+                          "app": true,
+                          "email": "off"
+                        }
+                      },
+                      "digest": {
+                        "enabled": true,
+                        "hour": 8,
+                        "days": "weekdays"
+                      }
+                    },
+                    "team_defaults": null,
+                    "options": {
+                      "deal_assigned": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "activity_due": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "activity_overdue": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "deal_rotting": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "form_deal": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "deal_closed_by_other": [
+                        "now",
+                        "digest",
+                        "off"
+                      ],
+                      "stage_changed_by_other": [
+                        "off",
+                        "digest"
+                      ],
+                      "pipeline_access": [
+                        "off",
+                        "now"
+                      ]
+                    },
+                    "timezone": "+06:00",
+                    "from": "Northstar Studio <admin@example.com>",
+                    "my_email": "jamie@example.com"
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: validation failed; data.errors lists the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

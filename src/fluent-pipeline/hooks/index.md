@@ -57,3 +57,5 @@ An `old_data` key holds the **raw database values** of the changed columns befor
 - [Deals](/fluent-pipeline/hooks/actions/deals)
 - [Activities](/fluent-pipeline/hooks/actions/activities)
 - [Contacts](/fluent-pipeline/hooks/actions/contacts)
+- [Team Access & Import](/fluent-pipeline/hooks/actions/settings)
+- [Filters](/fluent-pipeline/hooks/filters/)

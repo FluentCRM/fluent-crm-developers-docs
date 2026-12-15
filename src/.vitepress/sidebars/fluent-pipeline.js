@@ -22,7 +22,9 @@ export default [
             { text: 'Pipelines & Stages', link: '/fluent-pipeline/hooks/actions/pipelines' },
             { text: 'Deals', link: '/fluent-pipeline/hooks/actions/deals' },
             { text: 'Activities', link: '/fluent-pipeline/hooks/actions/activities' },
-            { text: 'Contacts', link: '/fluent-pipeline/hooks/actions/contacts' }
+            { text: 'Contacts', link: '/fluent-pipeline/hooks/actions/contacts' },
+            { text: 'Team Access & Import', link: '/fluent-pipeline/hooks/actions/settings' },
+            { text: 'Filters', link: '/fluent-pipeline/hooks/filters/' }
         ]
     },
     {
@@ -33,7 +35,8 @@ export default [
             { text: 'Deals', link: '/fluent-pipeline/database/deals' },
             { text: 'Activities', link: '/fluent-pipeline/database/activities' },
             { text: 'Contacts & Organizations', link: '/fluent-pipeline/database/contacts' },
-            { text: 'Reports & Notifications', link: '/fluent-pipeline/database/reports' }
+            { text: 'Reports & Notifications', link: '/fluent-pipeline/database/reports' },
+            { text: 'Settings & Integrations', link: '/fluent-pipeline/database/settings' }
         ]
     }
 ]
