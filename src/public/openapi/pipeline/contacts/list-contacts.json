@@ -1,0 +1,744 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/contacts": {
+      "get": {
+        "operationId": "listContacts",
+        "summary": "List contacts",
+        "description": "Pipeline's contacts: the people on deals, each mirroring a FluentCRM subscriber. Active contacts by default.\n\nA user who may see all deals sees every contact; anyone else sees only the contacts they own (`owner_id`). Appearing on a deal the user can see does not make one visible here.\n\nFields are returned as Pipeline last stored them. They are refreshed from FluentCRM whenever the contact is written, not on read.\n\n<!-- fpl:access -->\n\n**Required permission:** `contacts/view`, granted by `fpl_view_own_deals` or `fpl_view_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Contacts"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 1.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "description": "Rows per page. Out-of-range values fall back to 25 or 100.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 25,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Every word must appear in the email, first name, last name or phone.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "description": "Filter object, sent as `filters[key]=value`:\n\n- `archived`: `1` for archived contacts instead of active ones\n- `owner_id`: only contacts owned by this user id\n- `organization_id`: only contacts in this organization\n- `is_orphaned`: `1` for contacts whose FluentCRM subscriber was deleted, `0` for linked ones",
+            "required": false,
+            "schema": {
+              "type": "object"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort column. Default `created_at`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "created_at",
+                "email",
+                "first_name",
+                "last_name",
+                "updated_at"
+              ]
+            }
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "`asc` or `desc` (default).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of contacts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ContactListed"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "description": "Total matching rows."
+                        },
+                        "page": {
+                          "type": "integer",
+                          "description": "Current page, from 1."
+                        },
+                        "per_page": {
+                          "type": "integer",
+                          "description": "Rows per page."
+                        },
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 35,
+                      "crm_contact_id": 186374,
+                      "user_id": null,
+                      "cart_customer_id": null,
+                      "wc_customer_id": null,
+                      "email": "tanaka.currency-bug@example.com",
+                      "first_name": "Hiroshi",
+                      "last_name": "Tanaka",
+                      "phone": null,
+                      "job_title": null,
+                      "organization_id": null,
+                      "owner_id": 1,
+                      "status": "active",
+                      "is_orphaned": false,
+                      "is_sample": false,
+                      "created_at": "2026-12-03T08:59:32+00:00",
+                      "updated_at": "2026-12-03T08:59:32+00:00",
+                      "organization": null
+                    }
+                  ],
+                  "meta": {
+                    "total": 8,
+                    "page": 1,
+                    "per_page": 1,
+                    "request_id": "fpl_29bfa89d-fbca-4605-aef8-99599eeec3b5"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "Contact": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pipeline contact id."
+          },
+          "crm_contact_id": {
+            "type": "integer",
+            "description": "The FluentCRM subscriber (`fc_subscribers.id`) this contact mirrors."
+          },
+          "user_id": {
+            "type": "integer",
+            "description": "WordPress user id, copied from the subscriber.",
+            "nullable": true
+          },
+          "cart_customer_id": {
+            "type": "integer",
+            "description": "Stored as given; not used by the plugin yet.",
+            "nullable": true
+          },
+          "wc_customer_id": {
+            "type": "integer",
+            "description": "Stored as given; not used by the plugin yet.",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Lowercased email."
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name.",
+            "nullable": true
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone.",
+            "nullable": true
+          },
+          "job_title": {
+            "type": "string",
+            "description": "Job title. Pipeline's own field; not in FluentCRM.",
+            "nullable": true
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The contact's organization.",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user who owns the contact; decides who can see it.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "`active` or `archived`.",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "is_orphaned": {
+            "type": "boolean",
+            "description": "`true` when the FluentCRM subscriber was deleted."
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "ContactListed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Pipeline contact id."
+          },
+          "crm_contact_id": {
+            "type": "integer",
+            "description": "The FluentCRM subscriber (`fc_subscribers.id`) this contact mirrors."
+          },
+          "user_id": {
+            "type": "integer",
+            "description": "WordPress user id, copied from the subscriber.",
+            "nullable": true
+          },
+          "cart_customer_id": {
+            "type": "integer",
+            "description": "Stored as given; not used by the plugin yet.",
+            "nullable": true
+          },
+          "wc_customer_id": {
+            "type": "integer",
+            "description": "Stored as given; not used by the plugin yet.",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "description": "Lowercased email."
+          },
+          "first_name": {
+            "type": "string",
+            "description": "First name.",
+            "nullable": true
+          },
+          "last_name": {
+            "type": "string",
+            "description": "Last name.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone.",
+            "nullable": true
+          },
+          "job_title": {
+            "type": "string",
+            "description": "Job title. Pipeline's own field; not in FluentCRM.",
+            "nullable": true
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The contact's organization.",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user who owns the contact; decides who can see it.",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "`active` or `archived`.",
+            "enum": [
+              "active",
+              "archived"
+            ]
+          },
+          "is_orphaned": {
+            "type": "boolean",
+            "description": "`true` when the FluentCRM subscriber was deleted."
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "organization": {
+            "type": "object",
+            "nullable": true,
+            "description": "`{id, name}`, or `null` when there is none or the user cannot see it.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Organization id."
+              },
+              "name": {
+                "type": "string",
+                "description": "Name."
+              }
+            }
+          }
+        }
+      },
+      "Organization": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Organization id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Up to 192 characters. When linked to a FluentCRM company, a copy of its name."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Bare domain, such as `northstar.example`. New contacts with an email on this domain are added to the organization.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone.",
+            "nullable": true
+          },
+          "address_line_1": {
+            "type": "string",
+            "description": "Address.",
+            "nullable": true
+          },
+          "address_line_2": {
+            "type": "string",
+            "description": "Address.",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "description": "City.",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "description": "State or region.",
+            "nullable": true
+          },
+          "postcode": {
+            "type": "string",
+            "description": "Postcode.",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user who owns it; decides who can see it.",
+            "nullable": true
+          },
+          "crm_company_id": {
+            "type": "integer",
+            "description": "The linked FluentCRM company (`fc_companies.id`).",
+            "nullable": true
+          },
+          "settings": {
+            "type": "object",
+            "description": "Free-form JSON.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was archived.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "OrganizationWithLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Organization id."
+          },
+          "name": {
+            "type": "string",
+            "description": "Up to 192 characters. When linked to a FluentCRM company, a copy of its name."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Unique."
+          },
+          "domain": {
+            "type": "string",
+            "description": "Bare domain, such as `northstar.example`. New contacts with an email on this domain are added to the organization.",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "Phone.",
+            "nullable": true
+          },
+          "address_line_1": {
+            "type": "string",
+            "description": "Address.",
+            "nullable": true
+          },
+          "address_line_2": {
+            "type": "string",
+            "description": "Address.",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "description": "City.",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "description": "State or region.",
+            "nullable": true
+          },
+          "postcode": {
+            "type": "string",
+            "description": "Postcode.",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user who owns it; decides who can see it.",
+            "nullable": true
+          },
+          "crm_company_id": {
+            "type": "integer",
+            "description": "The linked FluentCRM company (`fc_companies.id`).",
+            "nullable": true
+          },
+          "settings": {
+            "type": "object",
+            "description": "Free-form JSON.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was archived.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "crm_company_linkable": {
+            "type": "boolean",
+            "description": "`true` when the linked FluentCRM company exists and FluentCRM's company module is on."
+          }
+        }
+      },
+      "DealSummary": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "The one currency used, or the base currency when there are several."
+          },
+          "currency_map": {
+            "type": "object",
+            "description": "Exponent, symbol and name of each currency, by code."
+          },
+          "open": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "description": "Deals."
+              },
+              "amounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "description": "ISO 4217 code."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Deals."
+                    },
+                    "value": {
+                      "type": "integer",
+                      "description": "Total in minor units."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "won": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "description": "Deals."
+              },
+              "amounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "description": "ISO 4217 code."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Deals."
+                    },
+                    "value": {
+                      "type": "integer",
+                      "description": "Total in minor units."
+                    }
+                  }
+                }
+              },
+              "last_at": {
+                "type": "string",
+                "description": "Latest win.",
+                "format": "date-time",
+                "nullable": true
+              }
+            }
+          },
+          "lost": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "description": "Deals."
+              },
+              "amounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string",
+                      "description": "ISO 4217 code."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "description": "Deals."
+                    },
+                    "value": {
+                      "type": "integer",
+                      "description": "Total in minor units."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

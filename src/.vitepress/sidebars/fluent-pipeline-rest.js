@@ -92,6 +92,32 @@ export default [
         ]
     },
     {
+        text: 'Contacts (7)',
+        collapsed: true,
+        items: [
+            { text: 'Get Contact <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/get-contact' },
+            { text: 'Get Contact CRM Profile <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/get-contact-crm-profile' },
+            { text: 'Get Contact Deal Summary <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/get-contact-deal-summary' },
+            { text: 'List Contacts <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/list-contacts' },
+            { text: 'Create Contact <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/create-contact' },
+            { text: 'Replace Contact <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/update-contact' },
+            { text: 'Update Contact <badge type="info">PATCH</badge>', link: '/fluent-pipeline/rest-api/operations/contacts/patch-contact' },
+        ]
+    },
+    {
+        text: 'Organizations (7)',
+        collapsed: true,
+        items: [
+            { text: 'Get Organization <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/get-organization' },
+            { text: 'Get Organization Deal Summary <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/get-organization-deal-summary' },
+            { text: 'List Organizations <badge type="tip">GET</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/list-organizations' },
+            { text: 'Create Organization <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/create-organization' },
+            { text: 'Link FluentCRM Company <badge type="warning">POST</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/link-crm-company' },
+            { text: 'Replace Organization <badge type="info">PUT</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/update-organization' },
+            { text: 'Update Organization <badge type="info">PATCH</badge>', link: '/fluent-pipeline/rest-api/operations/organizations/patch-organization' },
+        ]
+    },
+    {
         text: 'Lost Reasons (9)',
         collapsed: true,
         items: [
