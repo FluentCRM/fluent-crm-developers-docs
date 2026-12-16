@@ -26,3 +26,7 @@ Fluent Pipeline is not a standalone plugin. It requires FluentCRM and boots on F
 
 - [Getting Started](/fluent-pipeline/getting-started/): the conventions every part of the API shares (money, dates, concurrency, archiving).
 - [REST API](/fluent-pipeline/rest-api/): base URL, authentication, permissions, the response envelope and error codes.
+- [Hooks](/fluent-pipeline/hooks/): actions and filters, with the keys each passes.
+- [Database](/fluent-pipeline/database/): every `fpl_*` table and column.
+- [FluentCRM Automations](/fluent-pipeline/integrations/fluentcrm): deal triggers, deal steps and <code v-pre>{{deal.*}}</code> smart codes.
+- [AI Assistants (MCP)](/fluent-pipeline/integrations/mcp): the deal tools on FluentCRM's MCP server.

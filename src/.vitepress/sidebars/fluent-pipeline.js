@@ -24,6 +24,7 @@ export default [
             { text: 'Activities', link: '/fluent-pipeline/hooks/actions/activities' },
             { text: 'Contacts', link: '/fluent-pipeline/hooks/actions/contacts' },
             { text: 'Team Access & Import', link: '/fluent-pipeline/hooks/actions/settings' },
+            { text: 'App Lifecycle', link: '/fluent-pipeline/hooks/actions/app' },
             { text: 'Filters', link: '/fluent-pipeline/hooks/filters/' }
         ]
     },
@@ -37,6 +38,13 @@ export default [
             { text: 'Contacts & Organizations', link: '/fluent-pipeline/database/contacts' },
             { text: 'Reports & Notifications', link: '/fluent-pipeline/database/reports' },
             { text: 'Settings & Integrations', link: '/fluent-pipeline/database/settings' }
+        ]
+    },
+    {
+        text: 'Integrations',
+        items: [
+            { text: 'FluentCRM Automations', link: '/fluent-pipeline/integrations/fluentcrm' },
+            { text: 'AI Assistants (MCP)', link: '/fluent-pipeline/integrations/mcp' }
         ]
     }
 ]

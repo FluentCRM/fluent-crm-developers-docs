@@ -1,6 +1,6 @@
 ---
 title: Filter Hooks
-description: "Filters Fluent Pipeline applies: permissions, custom field types, the starting currency, the upload folder and the CSV import page size."
+description: "Filters Fluent Pipeline applies: permissions, custom field types, the starting currency, the upload folder, the CSV import page size and the admin app."
 ---
 
 # Filter Hooks
@@ -96,3 +96,50 @@ How many CSV rows one import request writes.
 Lower it on slow hosts that time out during an import. At least 1.
 
 **Source:** `app/Services/Importer/CsvImporter.php`
+
+---
+
+### `fluent_pipeline/app_vars`
+
+The settings handed to the Fluent Pipeline admin app when it loads.
+
+| Argument | Type | |
+|---|---|---|
+| `$vars` | array | Includes `version`, `base_url`, `rest`, `me`, `permissions`, `preferences`, `i18n` and `has_pro` |
+
+Return the array. It is printed into the page for the signed-in user, so never put secrets in it.
+
+**Source:** `app/Hooks/Handlers/AdminMenuHandler.php`
+
+---
+
+### `fluent_pipeline/admin_base_url`
+
+The address of the Fluent Pipeline admin app, used to build its links.
+
+| Argument | Type | |
+|---|---|---|
+| `$url` | string | `…/wp-admin/admin.php?page=fluent-pipeline#/` |
+
+**Source:** `app/Hooks/Handlers/AdminMenuHandler.php`
+
+---
+
+### `fluent_pipeline/i18n_labels`
+
+The translated text strings handed to the admin app.
+
+| Argument | Type | |
+|---|---|---|
+| `$labels` | array | `key => translated text` |
+| `$context` | string | Which screen: `admin` |
+
+This filter passes the context as a string, not an array.
+
+```php
+add_filter('fluent_pipeline/i18n_labels', function (array $labels, $context) {
+    return $labels;
+}, 10, 2);
+```
+
+**Source:** `app/Hooks/Handlers/AdminMenuHandler.php`

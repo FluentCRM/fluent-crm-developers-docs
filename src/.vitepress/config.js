@@ -230,6 +230,8 @@ export default withMermaid(defineConfig({
                     { text: 'REST API', link: '/fluent-pipeline/rest-api/' },
                     { text: 'Hooks', link: '/fluent-pipeline/hooks/' },
                     { text: 'Database', link: '/fluent-pipeline/database/' },
+                    { text: 'FluentCRM Automations', link: '/fluent-pipeline/integrations/fluentcrm' },
+                    { text: 'AI Assistants (MCP)', link: '/fluent-pipeline/integrations/mcp' },
                 ],
             },
         ],
