@@ -126,7 +126,7 @@ One row per stage change, including the deal's creation. Append-only: rows are n
 
 ### fpl_deal_contacts
 
-The people on a deal. The primary contact also has a row here, with `role` NULL; `fpl_deals.contact_id` says which one is primary.
+The people on a deal. The primary contact also has a row here: one is created with `role` NULL when the contact was not already on the deal, and an existing row keeps its role. `fpl_deals.contact_id` says which one is primary.
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|

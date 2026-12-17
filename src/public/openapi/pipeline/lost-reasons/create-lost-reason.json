@@ -349,7 +349,7 @@
           },
           "is_active": {
             "type": "boolean",
-            "description": "Archived reasons are `false`: they stay on old deals but cannot be chosen."
+            "description": "Archived reasons are `false`: they stay on old deals and are left out of the Lost dialog. The API still accepts an archived reason when losing a deal."
           },
           "deal_count": {
             "type": "integer",

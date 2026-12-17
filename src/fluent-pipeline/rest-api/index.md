@@ -111,7 +111,7 @@ Some short lists, such as lost reasons and custom fields, are not paged at all: 
 | `expected_close_from`, `expected_close_to` | `YYYY-MM-DD` | Expected close date on or after / on or before |
 | `rotting` | `1` | Open deals past their `rotting_at` |
 | `no_next_activity` | `1` | Open deals with no upcoming activity |
-| `archived` | `1` | Archived deals **only**. Without it, archived deals are left out |
+| `archived` | `1` | Archived deals **only**, on List Deals. Without it, archived deals are left out. The board and List Stage Deals never show archived deals, so this filter returns nothing there |
 | `search` | text | Title contains this text |
 
 Flags are on for any non-empty value other than `0`: `filters[rotting]=false` turns the filter **on**. Leave a flag out to turn it off.

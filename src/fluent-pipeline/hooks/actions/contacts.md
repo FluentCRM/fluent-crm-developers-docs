@@ -21,7 +21,7 @@ When Pipeline changes a contact's email, name or phone, it writes them to the Fl
 |---|---|
 | `manual` | The REST API, the Pipeline app, or the FluentCRM contact profile |
 | `fluent_forms` | A Fluent Forms feed; `source_id` is the entry id |
-| `import` | A CSV or Pipedrive import |
+| `import` | A CSV or Pipedrive import. A Pipedrive import fires hooks only when **Run automations and webhooks for imported deals** is ticked |
 | `automation` | A FluentCRM automation action, or privacy erasure |
 
 ### `fluent_pipeline/contact_created`

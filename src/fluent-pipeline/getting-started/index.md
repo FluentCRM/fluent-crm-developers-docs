@@ -41,14 +41,21 @@ Send moments in UTC. Compare `expected_close_date` against today's date **in the
 
 ## Optimistic locking with `lock_version`
 
-Every deal carries an integer `lock_version`. Every change to a deal must send the `lock_version` you last read:
+Every deal carries an integer `lock_version`. A change to the deal record itself must send the `lock_version` you last read:
 
 1. Read the deal. It has, say, `"lock_version": 4`.
 2. Send your change with `"lock_version": 4`.
 3. If nobody changed the deal in between, the change succeeds and the deal comes back with `"lock_version": 5`.
 4. If somebody else changed it first, the request fails with **`409 fpl_conflict`**. The current deal is in `data.current`. Re-apply your change to it and try again.
 
-This applies to every deal change, including moving a deal between stages, winning, losing and archiving. There is no last-write-wins route.
+This is required for every change to the deal record: update, patch, move between stages, win, lose, reopen and archive, plus unlinking or relinking the deal's value from its items. There is no last-write-wins route for these.
+
+Other writes that touch a deal treat it differently:
+
+| Write | `lock_version` |
+|---|---|
+| Activities, and deal items other than unlink and relink | Optional. Send it to make the write fail with 409 if the deal changed; leave it out and the write applies to the current deal |
+| Participants and custom field values | Not read. These writes do not check the deal's version |
 
 ## Probability
 

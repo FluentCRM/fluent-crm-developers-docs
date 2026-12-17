@@ -7,12 +7,13 @@ description: "Developer documentation for Fluent Pipeline, the deal and sales pi
 
 <Badge type="tip" vertical="top" text="FluentCRM Addon" />
 
-Fluent Pipeline adds deals and sales pipelines to FluentCRM. A deal is a time-boxed, valued and owned attempt to turn a contact into an order. Fluent Pipeline owns the deal, its stage history and the work around it (activities, notes, line items). Contacts and companies stay in FluentCRM.
+Fluent Pipeline adds deals and sales pipelines to FluentCRM. A deal is a time-boxed, valued and owned attempt to turn a contact into an order. Fluent Pipeline owns the deal, its stage history and the work around it (activities, notes, line items). Contacts and companies stay in FluentCRM. Pipeline gives each one it uses its own id, so a `contact_id` in this API is a Pipeline contact id, not a FluentCRM subscriber id.
 
 | Record | Owned by |
 |---|---|
 | Deals, pipelines, stages, stage history, activities, deal items | **Fluent Pipeline** (`fpl_*` tables) |
 | Contacts and companies | **FluentCRM** (`fc_subscribers`, `fc_companies`) |
+| A deal's links to them | **Fluent Pipeline** (`fpl_contacts`, `fpl_organizations`): a Pipeline id for each person and company on a deal, pointing at the FluentCRM record, with a small cached copy for lists and reports |
 
 ## How it runs
 

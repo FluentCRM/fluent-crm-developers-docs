@@ -106,7 +106,7 @@
           {
             "name": "months",
             "in": "query",
-            "description": "`forecast` only: how many months ahead, 1 to 24. Default 6.",
+            "description": "`forecast` only, 1 to 24, default 6: how many close months to return. These are the first N calendar months, from today, that have open deals closing, not the next N months: a month with nothing closing is skipped, so the list can reach further out.",
             "required": false,
             "schema": {
               "type": "integer"

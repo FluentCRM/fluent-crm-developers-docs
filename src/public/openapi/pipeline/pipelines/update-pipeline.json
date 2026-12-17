@@ -73,7 +73,7 @@
                   },
                   "visibility": {
                     "type": "string",
-                    "description": "`everyone`, `members` or `owner_only`. Changing it requires `fpl_manage_settings`, not just `fpl_manage_pipelines`.",
+                    "description": "`everyone`, `members` or `owner_only`. On update, changing it requires `fpl_manage_settings`, not just `fpl_manage_pipelines` (403). On create it is not checked: anyone who may create a pipeline may set it.",
                     "enum": [
                       "everyone",
                       "members",
@@ -414,7 +414,7 @@
           },
           "is_active": {
             "type": "boolean",
-            "description": "Archived reasons are `false`: they stay on old deals but cannot be chosen."
+            "description": "Archived reasons are `false`: they stay on old deals and are left out of the Lost dialog. The API still accepts an archived reason when losing a deal."
           },
           "deal_count": {
             "type": "integer",

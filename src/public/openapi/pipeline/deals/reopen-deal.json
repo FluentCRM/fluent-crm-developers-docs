@@ -27,7 +27,7 @@
       "post": {
         "operationId": "reopenDeal",
         "summary": "Reopen a deal",
-        "description": "Moves a won or lost deal back to an open stage, clearing `won_at`, `lost_at` and the lost reason.\n\nFires `fluent_pipeline/deal_reopened`, `deal_stage_changed` and `deal_updated`.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "description": "Moves a won or lost deal back to an open stage, clearing `won_at`, `lost_at` and the lost reason.\n\nFires `fluent_pipeline/deal_reopened`, `deal_stage_changed` and `deal_updated`.\n\nThe deal is not checked to be closed. Sent for a deal that is already open, it moves the deal to `stage_id` (or the first open stage) like a stage change, and `deal_reopened` does not fire.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
         "tags": [
           "Deals"
         ],

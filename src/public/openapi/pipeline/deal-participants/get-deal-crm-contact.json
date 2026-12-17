@@ -27,7 +27,7 @@
       "get": {
         "operationId": "getDealCrmContact",
         "summary": "Get the deal's FluentCRM contact",
-        "description": "The primary contact with its live FluentCRM profile (status, tags, lists). All fields are `null` when the deal has no contact; `crm_missing` is `true` when the subscriber was deleted.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/view`, granted by `fpl_view_own_deals` or `fpl_view_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "description": "The primary contact with its live FluentCRM profile (status, tags, lists). When the deal has no contact, every contact field is `null`, `crm_missing` is `false` and `can_manage` still says whether you could manage one. `crm_missing` is `true` when the subscriber was deleted.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/view`, granted by `fpl_view_own_deals` or `fpl_view_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
         "tags": [
           "Deal Participants"
         ],
@@ -185,7 +185,7 @@
                     "can_manage": true
                   },
                   "meta": {
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
                   }
                 }
               }

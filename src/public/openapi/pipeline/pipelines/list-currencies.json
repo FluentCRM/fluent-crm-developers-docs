@@ -94,7 +94,7 @@
                     }
                   ],
                   "meta": {
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
                   }
                 }
               }
@@ -343,7 +343,7 @@
           },
           "is_active": {
             "type": "boolean",
-            "description": "Archived reasons are `false`: they stay on old deals but cannot be chosen."
+            "description": "Archived reasons are `false`: they stay on old deals and are left out of the Lost dialog. The API still accepts an archived reason when losing a deal."
           },
           "deal_count": {
             "type": "integer",

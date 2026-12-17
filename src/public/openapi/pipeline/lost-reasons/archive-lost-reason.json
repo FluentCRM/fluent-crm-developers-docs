@@ -27,7 +27,7 @@
       "post": {
         "operationId": "archiveLostReason",
         "summary": "Archive a lost reason",
-        "description": "Archives the reason: it can no longer be chosen, but deals already lost with it keep it.\n\n<!-- fpl:access -->\n\n**Required permission:** `pipelines/manage`, granted by `fpl_manage_pipelines` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "description": "Archives the reason: it drops out of the Lost dialog, and deals already lost with it keep it. The API still accepts it when losing a deal.\n\n<!-- fpl:access -->\n\n**Required permission:** `pipelines/manage`, granted by `fpl_manage_pipelines` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
         "tags": [
           "Lost Reasons"
         ],
@@ -348,7 +348,7 @@
           },
           "is_active": {
             "type": "boolean",
-            "description": "Archived reasons are `false`: they stay on old deals but cannot be chosen."
+            "description": "Archived reasons are `false`: they stay on old deals and are left out of the Lost dialog. The API still accepts an archived reason when losing a deal."
           },
           "deal_count": {
             "type": "integer",

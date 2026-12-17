@@ -31,7 +31,7 @@ One write can fire several hooks. They fire in this order: `deal_created`, then 
 
 ### `fluent_pipeline/deal_created`
 
-Fires when a deal is created, from any source: the admin, the REST API, a form, an import.
+Fires when a deal is created, from any source: the admin, the REST API, a form, an import. A Pipedrive import fires no Fluent Pipeline hooks at all unless **Run automations and webhooks for imported deals** is ticked for that import (it is off by default).
 
 | Key | Type | |
 |---|---|---|
