@@ -179,19 +179,19 @@
                   "data": [
                     {
                       "id": 15813,
-                      "name": "Atlas Creek Automation",
-                      "industry": "Machinery",
+                      "name": "Brightpath Agency",
+                      "industry": "Marketing",
                       "type": "Vendor",
                       "email": "hello@atlas.example",
-                      "phone": "+1 512 555 0133",
+                      "phone": "+1 555 0142",
                       "website": "https://atlas.example",
-                      "linkedin_url": "https://www.linkedin.com/company/demo-atlas-creek-automation",
-                      "city": "Austin",
-                      "state": "Texas",
+                      "linkedin_url": "https://linkedin.example/company/brightpath-agency",
+                      "city": "Denver",
+                      "state": "Colorado",
                       "country": "US",
                       "employees_number": "25",
-                      "description": "Atlas Creek Automation is a fictional Machinery business serving customers from Austin. [Company Filter Demo 2026-10-02] company_demo_20261002_53d2703a",
-                      "owner_id": 55109,
+                      "description": "Brightpath Agency is a fictional company used in these examples.",
+                      "owner_id": 7,
                       "owner_name": null,
                       "contacts_count": 2
                     }
@@ -201,7 +201,7 @@
                     "page": 1,
                     "per_page": 20,
                     "companies_available": true,
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

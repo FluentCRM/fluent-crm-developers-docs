@@ -147,7 +147,7 @@
                     "last_name": "Shah",
                     "phone": null,
                     "job_title": "Head of Marketing",
-                    "organization_id": 1,
+                    "organization_id": null,
                     "owner_id": 7,
                     "status": "active",
                     "is_orphaned": false,

@@ -107,17 +107,17 @@
                 },
                 "example": {
                   "data": {
-                    "membership_id": 1,
-                    "contact_id": 1,
-                    "crm_contact_id": 46621,
-                    "email": "alex@northstar.example",
-                    "first_name": "[Sample] Alex",
-                    "last_name": "Morgan",
+                    "membership_id": null,
+                    "contact_id": 6,
+                    "crm_contact_id": 146276,
+                    "email": "casey@harbor.example",
+                    "first_name": "Casey",
+                    "last_name": "Brooks",
                     "phone": null,
-                    "job_title": "Creative Director",
+                    "job_title": "Sales Manager",
                     "role": "champion",
-                    "is_primary": false,
-                    "source": "local"
+                    "is_primary": true,
+                    "source": "crm"
                   },
                   "meta": {
                     "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"

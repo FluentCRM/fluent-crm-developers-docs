@@ -71,23 +71,23 @@
                 },
                 "example": {
                   "data": {
-                    "id": 1,
-                    "crm_contact_id": 46621,
+                    "id": 6,
+                    "crm_contact_id": 146276,
                     "user_id": null,
                     "cart_customer_id": null,
                     "wc_customer_id": null,
-                    "email": "alex@northstar.example",
-                    "first_name": "[Sample] Alex",
-                    "last_name": "Morgan",
+                    "email": "casey@harbor.example",
+                    "first_name": "Casey",
+                    "last_name": "Brooks",
                     "phone": null,
-                    "job_title": "Creative Director",
-                    "organization_id": 1,
-                    "owner_id": 1,
+                    "job_title": "Sales Manager",
+                    "organization_id": null,
+                    "owner_id": 7,
                     "status": "active",
                     "is_orphaned": false,
                     "is_sample": true,
-                    "created_at": "2026-09-14T05:07:43+00:00",
-                    "updated_at": "2026-09-14T05:07:43+00:00"
+                    "created_at": "2026-11-09T06:11:01+00:00",
+                    "updated_at": "2026-11-09T06:11:01+00:00"
                   },
                   "meta": {
                     "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"

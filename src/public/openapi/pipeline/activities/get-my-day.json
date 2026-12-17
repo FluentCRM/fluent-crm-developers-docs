@@ -133,18 +133,18 @@
                         "object_type": "deal",
                         "object_id": 1,
                         "type": "task",
-                        "title": "[Sample] Send follow-up",
-                        "description": "[Sample] Confirm the next decision date.",
+                        "title": "Send the proposal",
+                        "description": "Confirm the next decision date.",
                         "due_at": "2026-09-15T05:07:43+00:00",
                         "completed_at": null,
                         "duration_minutes": null,
                         "outcome": null,
-                        "assigned_to": 1,
+                        "assigned_to": 7,
                         "is_system": false,
                         "source": "manual",
                         "source_id": null,
                         "is_sample": true,
-                        "created_by": 1,
+                        "created_by": 7,
                         "archived_at": null,
                         "created_at": "2026-09-14T05:07:43+00:00",
                         "updated_at": "2026-09-14T05:07:43+00:00",
@@ -157,12 +157,12 @@
                         "location": null,
                         "video_url": null,
                         "details": null,
-                        "description_html": "[Sample] Confirm the next decision date.",
+                        "description_html": "<p>Confirm the next decision date.</p>",
                         "due_date": "2026-09-15",
                         "due_group": "overdue",
                         "deal": {
                           "id": 1,
-                          "title": "[Sample] Website redesign \u2014 phase one",
+                          "title": "Advisory sprint",
                           "pipeline_id": 1,
                           "stage_id": 5,
                           "status": "won",
@@ -176,7 +176,7 @@
                           "recurring_value": null,
                           "recurring_interval": null,
                           "expected_close_date": "2026-08-24",
-                          "owner_id": 1,
+                          "owner_id": 7,
                           "contact_id": null,
                           "organization_id": null,
                           "source": "manual",
@@ -201,7 +201,7 @@
                           "lock_version": 8,
                           "is_sample": true,
                           "archived_at": null,
-                          "created_by": 1,
+                          "created_by": 7,
                           "created_at": "2026-09-14T05:07:43+00:00",
                           "updated_at": "2026-12-14T06:33:40+00:00",
                           "crm_contact_id": null,
@@ -220,7 +220,7 @@
                     "rotting_deals": [
                       {
                         "id": 9,
-                        "title": "[Sample] Training rollout",
+                        "title": "Brand refresh",
                         "pipeline_id": 1,
                         "stage_id": 3,
                         "status": "open",
@@ -234,7 +234,7 @@
                         "recurring_value": null,
                         "recurring_interval": null,
                         "expected_close_date": "2026-10-19",
-                        "owner_id": 1,
+                        "owner_id": 7,
                         "contact_id": 1,
                         "organization_id": 1,
                         "source": "manual",
@@ -259,7 +259,7 @@
                         "lock_version": 1,
                         "is_sample": true,
                         "archived_at": null,
-                        "created_by": 1,
+                        "created_by": 7,
                         "created_at": "2026-09-14T05:07:43+00:00",
                         "updated_at": "2026-09-14T05:07:43+00:00",
                         "crm_contact_id": 46621,
@@ -267,7 +267,7 @@
                           "id": 1,
                           "crm_contact_id": 46621,
                           "email": "alex@northstar.example",
-                          "first_name": "[Sample] Alex",
+                          "first_name": "Alex",
                           "last_name": "Morgan",
                           "phone": null,
                           "job_title": "Creative Director",
@@ -280,7 +280,7 @@
                         },
                         "organization": {
                           "id": 1,
-                          "name": "[Sample] Northstar Studio",
+                          "name": "Brightpath Agency",
                           "crm_company_id": null
                         },
                         "next_activity": null,
@@ -290,7 +290,7 @@
                     "no_next_activity_deals": [
                       {
                         "id": 27,
-                        "title": "[Sample] Westhuizen-Oyelaran \u2014 Procurement platform rollout across all regional offices",
+                        "title": "Brand refresh",
                         "pipeline_id": 1,
                         "stage_id": 2,
                         "status": "open",
@@ -304,7 +304,7 @@
                         "recurring_value": null,
                         "recurring_interval": null,
                         "expected_close_date": "2026-12-09",
-                        "owner_id": 1,
+                        "owner_id": 7,
                         "contact_id": 7,
                         "organization_id": 7,
                         "source": "manual",
@@ -329,18 +329,18 @@
                         "lock_version": 0,
                         "is_sample": true,
                         "archived_at": null,
-                        "created_by": 1,
+                        "created_by": 7,
                         "created_at": "2026-11-09T06:12:21+00:00",
                         "updated_at": "2026-11-09T06:12:21+00:00",
                         "crm_contact_id": 146277,
                         "contact": {
                           "id": 7,
                           "crm_contact_id": 146277,
-                          "email": "maximiliana.van.der.westhuizen-oyelaran@procurement-department.example.test",
-                          "first_name": "[Sample] Maximiliana Alexandra",
-                          "last_name": "van der Westhuizen-Oyelaran",
+                          "email": "ryan@lakeside.example",
+                          "first_name": "Ryan",
+                          "last_name": "Carter",
                           "phone": null,
-                          "job_title": "Head of Strategic Procurement and Vendor Partnerships",
+                          "job_title": "Practice Manager",
                           "source": "local"
                         },
                         "owner": {
@@ -350,7 +350,7 @@
                         },
                         "organization": {
                           "id": 7,
-                          "name": "[Sample] Brightpath Agency",
+                          "name": "Lakeside Dental",
                           "crm_company_id": null
                         },
                         "next_activity": null,
@@ -359,22 +359,22 @@
                     ],
                     "pagination": {
                       "overdue": {
-                        "total": 6,
+                        "total": 12,
                         "page": 1,
                         "per_page": 20
                       },
                       "today": {
-                        "total": 2,
+                        "total": 0,
                         "page": 1,
                         "per_page": 20
                       },
                       "this_week": {
-                        "total": 5,
+                        "total": 1,
                         "page": 1,
                         "per_page": 20
                       },
                       "no_next": {
-                        "total": 19,
+                        "total": 21,
                         "page": 1,
                         "per_page": 20
                       },
@@ -385,10 +385,10 @@
                       }
                     },
                     "currencies": {
-                      "JPY": {
-                        "exponent": 0,
-                        "symbol": "\u00a5",
-                        "name": "Yen"
+                      "EUR": {
+                        "exponent": 2,
+                        "symbol": "\u20ac",
+                        "name": "Euro"
                       },
                       "USD": {
                         "exponent": 2,

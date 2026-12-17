@@ -157,22 +157,22 @@
                       "first_name": "Priya",
                       "last_name": "Shah",
                       "phone": null,
-                      "job_title": null,
+                      "job_title": "Head of Marketing",
                       "organization_id": null,
-                      "owner_id": 1,
+                      "owner_id": 7,
                       "status": "active",
                       "is_orphaned": false,
                       "is_sample": false,
-                      "created_at": "2026-12-03T08:59:32+00:00",
-                      "updated_at": "2026-12-03T08:59:32+00:00",
+                      "created_at": "2026-12-16T05:39:42+00:00",
+                      "updated_at": "2026-12-16T05:39:42+00:00",
                       "organization": null
                     }
                   ],
                   "meta": {
-                    "total": 8,
+                    "total": 12,
                     "page": 1,
                     "per_page": 1,
-                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

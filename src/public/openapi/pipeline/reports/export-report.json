@@ -162,13 +162,13 @@
                 "example": {
                   "data": {
                     "report": "summary",
-                    "from": "2026-11-16",
-                    "to": "2026-12-15",
-                    "filename": "fluent-pipeline-summary-2026-11-16-to-2026-12-15.csv",
-                    "csv": "open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value,currency\n39,279250.00,46600.00,6,138400.00,2,41500.00,USD\n\nby_currency\ncurrency,open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value\nJPY,1,1000,100,1,100000,0,0\nUSD,39,279250.00,46600.00,6,138400.00,2,41500.00\n"
+                    "from": "2026-11-18",
+                    "to": "2026-12-17",
+                    "filename": "fluent-pipeline-summary-2026-11-18-to-2026-12-17.csv",
+                    "csv": "open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value,currency\n39,279250.00,46600.00,6,138400.00,2,41500.00,USD\n\nby_currency\ncurrency,open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value\nEUR,2,9600.00,960.00,0,0.00,1,4500.00\nJPY,1,1000,100,1,100000,0,0\nUSD,39,279250.00,46600.00,6,138400.00,2,41500.00\n"
                   },
                   "meta": {
-                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

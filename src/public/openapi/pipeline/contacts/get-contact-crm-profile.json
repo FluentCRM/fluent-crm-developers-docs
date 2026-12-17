@@ -151,8 +151,8 @@
                     "crm_contact_id": 146275,
                     "profile": {
                       "crm_contact_id": 146275,
-                      "full_name": "[Sample] Ryan Carter",
-                      "email": "ryan.carter@example.test",
+                      "full_name": "Ryan Carter",
+                      "email": "ryan@lakeside.example",
                       "photo": null,
                       "status": {
                         "slug": "subscribed",
@@ -165,21 +165,21 @@
                       "tags": [
                         {
                           "id": 23,
-                          "title": "important"
+                          "title": "Lead"
                         },
                         {
                           "id": 16099,
-                          "title": "Lead"
+                          "title": "Newsletter"
                         }
                       ],
                       "lists": [
                         {
                           "id": 10535,
-                          "title": "Long"
+                          "title": "Customers"
                         },
                         {
                           "id": 10534,
-                          "title": "Short"
+                          "title": "Prospects"
                         }
                       ]
                     },

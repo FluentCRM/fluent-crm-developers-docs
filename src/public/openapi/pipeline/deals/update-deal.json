@@ -172,7 +172,7 @@
                 ]
               },
               "example": {
-                "title": "[Sample] Priya \u2014 Advisory sprint",
+                "title": "Training rollout",
                 "value": 840000,
                 "probability": null,
                 "expected_close_date": "2026-11-30",
@@ -208,7 +208,7 @@
                 "example": {
                   "data": {
                     "id": 26,
-                    "title": "[Sample] Priya \u2014 Advisory sprint",
+                    "title": "Training rollout",
                     "pipeline_id": 1,
                     "stage_id": 1,
                     "status": "open",
@@ -254,9 +254,9 @@
                     "contact": {
                       "id": 6,
                       "crm_contact_id": 146276,
-                      "email": "priya.nair@example.test",
-                      "first_name": "[Sample] Priya",
-                      "last_name": "Nair"
+                      "email": "casey@harbor.example",
+                      "first_name": "Casey",
+                      "last_name": "Brooks"
                     }
                   },
                   "meta": {

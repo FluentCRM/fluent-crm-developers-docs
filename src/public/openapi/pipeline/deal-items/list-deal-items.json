@@ -111,8 +111,8 @@
                     "currency": "USD",
                     "value_source": "items",
                     "items_total": 300000,
-                    "lock_version": 8,
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "lock_version": 0,
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

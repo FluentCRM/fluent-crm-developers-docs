@@ -210,26 +210,26 @@
                 "example": {
                   "data": [
                     {
-                      "id": 678,
+                      "id": 696,
                       "object_type": "deal",
-                      "object_id": 557,
-                      "type": "call",
+                      "object_id": 560,
+                      "type": "note",
                       "title": "Discovery call",
-                      "description": null,
-                      "due_at": "2026-12-16T04:45:00+00:00",
-                      "completed_at": null,
-                      "duration_minutes": 15,
+                      "description": "Budget is approved; legal review is next week.",
+                      "due_at": null,
+                      "completed_at": "2026-12-16T05:38:34+00:00",
+                      "duration_minutes": null,
                       "outcome": null,
-                      "assigned_to": 1,
+                      "assigned_to": null,
                       "is_system": false,
-                      "source": "manual",
-                      "source_id": null,
+                      "source": "api",
+                      "source_id": "35",
                       "is_sample": false,
-                      "created_by": 1,
+                      "created_by": null,
                       "archived_at": null,
-                      "created_at": "2026-12-15T09:51:00+00:00",
-                      "updated_at": "2026-12-15T09:51:00+00:00",
-                      "due_has_time": true,
+                      "created_at": "2026-12-16T05:38:34+00:00",
+                      "updated_at": "2026-12-16T05:38:34+00:00",
+                      "due_has_time": false,
                       "remind_at": null,
                       "reminded_at": null,
                       "pinned_at": null,
@@ -238,15 +238,15 @@
                       "location": null,
                       "video_url": null,
                       "details": null,
-                      "description_html": null,
-                      "due_date": "2026-12-16"
+                      "description_html": "<p>Budget is approved; legal review is next week.</p>",
+                      "due_date": null
                     }
                   ],
                   "meta": {
-                    "total": 56,
+                    "total": 59,
                     "page": 1,
                     "per_page": 1,
-                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

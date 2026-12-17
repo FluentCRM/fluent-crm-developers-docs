@@ -147,31 +147,31 @@
                 "example": {
                   "data": [
                     {
-                      "id": 7,
-                      "name": "[Sample] Brightpath Agency",
-                      "slug": "sample-brightpath-agency",
-                      "domain": "brightpath.example.test",
-                      "phone": "+1 555 0142",
+                      "id": 11,
+                      "name": "Lakeside Dental",
+                      "slug": "lakeside-dental",
+                      "domain": "lakesidedental.example",
+                      "phone": null,
                       "address_line_1": null,
                       "address_line_2": null,
-                      "city": "Denver",
+                      "city": "Chicago",
                       "state": null,
                       "postcode": null,
                       "country": "US",
-                      "owner_id": 1,
+                      "owner_id": 7,
                       "crm_company_id": null,
                       "settings": null,
-                      "is_sample": true,
+                      "is_sample": false,
                       "archived_at": null,
-                      "created_at": "2026-11-09T06:11:01+00:00",
-                      "updated_at": "2026-11-09T06:11:01+00:00"
+                      "created_at": "2026-12-16T05:38:32+00:00",
+                      "updated_at": "2026-12-16T05:38:32+00:00"
                     }
                   ],
                   "meta": {
-                    "total": 7,
+                    "total": 10,
                     "page": 1,
                     "per_page": 1,
-                    "request_id": "fpl_29bfa89d-fbca-4605-aef8-99599eeec3b5"
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
                 }
               }

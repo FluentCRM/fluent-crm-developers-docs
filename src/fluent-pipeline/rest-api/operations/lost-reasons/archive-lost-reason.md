@@ -1,6 +1,6 @@
 ---
 title: Archive Lost Reason
-description: "Archives the reason: it can no longer be chosen, but deals already lost with it keep it."
+description: "Archives the reason: it drops out of the Lost dialog, and deals already lost with it keep it. The API still accepts it when losing a deal."
 outline: false
 aside: false
 ---

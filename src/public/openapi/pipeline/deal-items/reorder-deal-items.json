@@ -134,11 +134,11 @@
                     "currency": "USD",
                     "value_source": "items",
                     "items_total": 300000,
-                    "lock_version": 8,
-                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18",
+                    "lock_version": 0,
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22",
                     "deal": {
                       "id": 26,
-                      "title": "[Sample] Priya \u2014 Advisory sprint",
+                      "title": "Training rollout",
                       "pipeline_id": 1,
                       "stage_id": 1,
                       "status": "open",
@@ -184,9 +184,9 @@
                       "contact": {
                         "id": 6,
                         "crm_contact_id": 146276,
-                        "email": "priya.nair@example.test",
-                        "first_name": "[Sample] Priya",
-                        "last_name": "Nair"
+                        "email": "casey@harbor.example",
+                        "first_name": "Casey",
+                        "last_name": "Brooks"
                       }
                     }
                   }
