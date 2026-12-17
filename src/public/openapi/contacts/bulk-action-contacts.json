@@ -234,13 +234,21 @@
                     "max_contact_id": {
                       "type": "integer",
                       "description": "Returned by `delete_contacts` only when an id ceiling is in use (from `expected_total` or a sent `max_contact_id`). Send it back on the next chunk."
+                    },
+                    "failed_contact_ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "description": "Returned by `add_to_tags` and `add_to_lists` only. The contacts in this request that did not get every requested tag or list: the contact no longer exists, a requested tag or list no longer exists (then every contact in the request is listed), or the database failed to save the row. A contact that already had the tag or list is not listed, and neither is one an automation removes from it again after a successful add. An empty array means every contact got every requested tag or list. Attaching again is safe: a tag or list a contact already has is not added twice and fires no event."
                     }
                   }
                 },
                 "example": {
-                  "message": "Selected bulk action has been successfully completed",
+                  "message": "The selected bulk action has been completed.",
                   "completed_contacts": 3,
-                  "last_contact_id": 12
+                  "last_contact_id": 12,
+                  "failed_contact_ids": []
                 }
               }
             }
