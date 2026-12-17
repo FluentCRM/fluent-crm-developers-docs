@@ -26,7 +26,7 @@ Fires when someone is given access.
 
 ### `fluent_pipeline/access_updated`
 
-Fires when someone's role, `sees` or extra capabilities change. Same keys as [`access_granted`](#fluent-pipeline-access-granted).
+Fires on every update to someone's access, even when nothing changed. Compare with your own copy if you only want real changes. Same keys as [`access_granted`](#fluent-pipeline-access-granted).
 
 **Source:** `app/Services/Access/TeamAccessService.php`
 

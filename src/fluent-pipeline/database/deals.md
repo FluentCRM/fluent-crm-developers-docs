@@ -58,7 +58,7 @@ Several columns are **maintained** by the plugin and recalculated on every write
 | `country` | char(2) | YES | NULL | ISO 3166-1 alpha-2 |
 | `ip_address` | varchar(45) | YES | NULL | Only when IP capture is on; anonymised with `wp_privacy_anonymize_ip()` |
 | `stage_entered_at` | datetime | YES | NULL | |
-| `rotting_at` | datetime | YES | NULL | Latest of `stage_entered_at` and `last_activity_at`, plus the stage's rotting days. NULL for closed deals and stages that never rot |
+| `rotting_at` | datetime | YES | NULL | Latest of `stage_entered_at` and `last_activity_at`, plus the stage's `rotting_days`, or the pipeline's `default_rotting_days` when the stage has none. NULL for closed deals and stages that never rot |
 | `last_activity_at` | datetime | YES | NULL | |
 | `next_activity_at` | datetime | YES | NULL | |
 | `won_at` | datetime | YES | NULL | |

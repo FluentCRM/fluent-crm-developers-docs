@@ -47,7 +47,7 @@ Most actions carry a `context` key with the same fields:
 
 ## Records in payloads
 
-A payload key such as `pipeline` or `stage` holds the model, freshly read after the commit. Its attributes are the database columns, documented in [Database](/fluent-pipeline/database/).
+A payload key such as `pipeline` or `stage` holds the model as it was written, read inside the same transaction. The hook itself fires after the commit, so the values are the committed ones. Its attributes are the database columns, documented in [Database](/fluent-pipeline/database/).
 
 An `old_data` key holds the **raw database values** of the changed columns before the change, keyed by column name. They are strings, as MySQL returns them.
 

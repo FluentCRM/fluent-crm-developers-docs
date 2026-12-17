@@ -43,7 +43,7 @@ The custom field types, as `type => storage column`.
 |---|---|---|
 | `$types` | array | `['text' => 'value_text', 'number' => 'value_number', …]` |
 
-The storage column must be one of `value_text`, `value_long`, `value_number`, `value_money` or `value_date`, and a type key must be lowercase letters, digits and `_`. Invalid entries are dropped.
+The storage column must be one of `value_text`, `value_long`, `value_number`, `value_money` or `value_date`, and a type key must start with a lowercase letter, followed by lowercase letters, digits or `_`. Invalid entries are dropped. If the filter returns something other than an array, or nothing valid is left, the built-in types are used.
 
 ::: warning
 A type added here can be created as a field, but saving a value for it fails today: values are stored by built-in type name. Use it to rename or remove types, not to add new ones.

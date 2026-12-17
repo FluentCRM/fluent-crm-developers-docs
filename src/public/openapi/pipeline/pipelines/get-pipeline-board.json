@@ -67,7 +67,7 @@
           {
             "name": "totals_only",
             "in": "query",
-            "description": "Any non-empty value returns the stages and totals without cards.",
+            "description": "Any value other than empty or `0` (so `false` too) returns the stages and totals without cards. Without cards, `deals`, `next_cursor` and `has_more` are absent.",
             "required": false,
             "schema": {
               "type": "boolean"

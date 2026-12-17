@@ -97,7 +97,7 @@
           {
             "name": "currency",
             "in": "query",
-            "description": "ISO 4217 code. Reports never convert between currencies: they cover one currency at a time. Default: the pipeline's currency, else the default pipeline's, else the first in view.",
+            "description": "ISO 4217 code. Reports never convert between currencies: they cover one currency at a time. Default: with `pipeline_id`, that pipeline's currency; without it, the default pipeline's. If that currency has no deals in view, the first currency that does.",
             "required": false,
             "schema": {
               "type": "string"

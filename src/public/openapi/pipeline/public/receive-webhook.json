@@ -23,7 +23,7 @@
       "post": {
         "operationId": "receiveWebhook",
         "summary": "Send a lead to an incoming webhook",
-        "description": "Creates a deal from a lead. **No authentication**: the secret token in the URL is the credential. Send JSON or form fields.\n\nThe deal goes to the webhook's pipeline and stage and gets its owner. `name`, `email`, `phone`, `company` and `note` are saved together as a note on the deal; no FluentCRM contact or organization is created. Every request makes a new deal: nothing is de-duplicated.\n\nLimited to 30 requests a minute per webhook (429 `fpl_rate_limited`). An unknown or revoked token is 404. A `value` that is not a plain number in the pipeline's currency is 422 (`value` / `money`).\n\nFires `fluent_pipeline/deal_created` and `activity_created`, with `context.source` `api` and `context.source_id` the webhook id. The deal's own `source` is `webhook`.\n\n<!-- fpl:access -->\n\n**Authentication:** none. This is a public endpoint.\n\n<!-- /fpl:access -->",
+        "description": "Creates a deal from a lead. **No authentication**: the secret token in the URL is the credential. Send JSON or form fields.\n\nThe deal goes to the webhook's pipeline and stage and gets its owner. `name`, `email`, `phone`, `company` and `note` are saved together as a note on the deal; no FluentCRM contact or organization is created. Every request makes a new deal: nothing is de-duplicated.\n\nLimited to 30 requests a minute per webhook (429 `fpl_rate_limited`). An unknown or revoked token, or a webhook whose pipeline was archived, is 404. A `value` that is not a plain number in the pipeline's currency is 422 (`value` / `money`), and so is a lead with no `title`, `name` or `company` (`title` / `required`).\n\nFires `fluent_pipeline/deal_created`, with `context.source` `api` and `context.source_id` the webhook id. The deal's own `source` is `webhook`. When any of `name`, `email`, `phone`, `company` or `note` is sent, the note it logs also fires `activity_created` and, because a note is logged as done, `activity_completed`.\n\n<!-- fpl:access -->\n\n**Authentication:** none. This is a public endpoint.\n\n<!-- /fpl:access -->",
         "tags": [
           "Public"
         ],
@@ -134,6 +134,26 @@
                   "meta": {
                     "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
                   }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: unknown or revoked token, or the webhook's pipeline is archived.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: `value` is not a plain number (`money`), or there is no title, name or company to make a title from (`title` / `required`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

@@ -121,7 +121,7 @@ Links a deal to something in another system, such as the Fluent Forms entry that
 | `provider` | varchar(40) | NO | — | Such as `fluent_forms`, `pipedrive` |
 | `object_type` | varchar(40) | NO | — | Such as `entry`, `deal` |
 | `object_id` | varchar(255) | NO | — | The other system's id, as given |
-| `object_key` | char(64) | NO | `''` | A normalised key of `object_id`, for exact matching |
+| `object_key` | char(64) | NO | `''` | SHA-256 of `object_id` as lowercase hex, so matching is exact and case-sensitive. The unique index is on this column, not on `object_id` |
 | `relation` | varchar(40) | NO | — | Such as `source`, `imported_from` |
 | `meta` | longtext | YES | NULL | JSON |
 | `created_at` | datetime | YES | NULL | |
@@ -130,7 +130,7 @@ Links a deal to something in another system, such as the Fluent Forms entry that
 
 ### fpl_event_receipts
 
-Records events from other systems, such as a Fluent Forms submission, so each is handled once.
+Records events from other systems, such as a Fluent Forms submission, so each is handled once. It also holds Fluent Pipeline's own failed deal sweeps (`provider` `fluent_pipeline`, `event_name` `structural_sweep_failed`, `status` `failed`), kept for reconciliation.
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -138,7 +138,7 @@ Records events from other systems, such as a Fluent Forms submission, so each is
 | `provider` | varchar(40) | NO | — | |
 | `event_name` | varchar(80) | NO | — | |
 | `external_event_id` | varchar(255) | NO | — | As given |
-| `external_event_key` | char(64) | NO | `''` | A normalised key of `external_event_id` |
+| `external_event_key` | char(64) | NO | `''` | SHA-256 of `external_event_id` as lowercase hex, so matching is exact and case-sensitive |
 | `object_type` | varchar(40) | YES | NULL | |
 | `object_id` | varchar(255) | YES | NULL | |
 | `deal_id` | bigint unsigned | YES | NULL | |

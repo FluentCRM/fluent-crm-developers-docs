@@ -19,7 +19,7 @@ FluentCRM automations are per contact. A deal with no FluentCRM contact (a lead 
 | Deal Stage Changed | A deal moves to another stage |
 | Deal Won | A deal enters a won stage |
 | Deal Lost | A deal enters a lost stage |
-| Deal Stalled | An open deal starts rotting (once per rotting spell) |
+| Deal Stalled | The daily check finds an open deal past its `rotting_at` (once per rotting spell), so it can come up to a day after the deal starts rotting |
 
 Each trigger is the action hook of the same name: `fluent_pipeline/deal_created`, `deal_stage_changed`, `deal_won`, `deal_lost`, `deal_stalled`. These names are permanent because saved automations depend on them. Their payloads are documented under [Deal hooks](/fluent-pipeline/hooks/actions/deals).
 

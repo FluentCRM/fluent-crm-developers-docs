@@ -47,12 +47,12 @@ add_action('fluent_pipeline/exception', function (\Throwable $e) {
 
 ### `fluent_pipeline/job_fallback`
 
-Fires when a background job could not be handed to Action Scheduler. A one-off job then runs at once, inside the current request; a scheduled one does not run. `fluent_pipeline/exception` fires right after it with the same error.
+Fires when a background job could not be handed to Action Scheduler. A one-off job, immediate or delayed, then runs at once inside the current request; a recurring one does not run. `fluent_pipeline/exception` fires right after it with the same error.
 
 | Argument | Type | |
 |---|---|---|
 | `$hook` | string | The job's Action Scheduler hook |
-| `$warning` | RuntimeException | What went wrong; the original error is its `getPrevious()` |
+| `$warning` | RuntimeException | What went wrong; the underlying reason is its `getPrevious()` |
 
 **Source:** `app/Services/Jobs.php`
 
@@ -60,7 +60,7 @@ Fires when a background job could not be handed to Action Scheduler. A one-off j
 
 ### `fluent_pipeline/admin_booting`
 
-Fires on the Fluent Pipeline admin screen before its scripts and styles are queued.
+Fires on the Fluent Pipeline admin screen, and on its Quick setup screen, before its scripts and styles are queued.
 
 **Source:** `app/Hooks/Handlers/AdminMenuHandler.php`
 
@@ -68,7 +68,7 @@ Fires on the Fluent Pipeline admin screen before its scripts and styles are queu
 
 ### `fluent_pipeline/admin_booted`
 
-Fires on the Fluent Pipeline admin screen after its scripts and styles are queued. Queue your own admin assets here.
+Fires on the Fluent Pipeline admin screen, and on its Quick setup screen, after the shared styles and vendor scripts are queued and before the app's own entry script and `app_vars`. Queue your own admin assets here.
 
 **Source:** `app/Hooks/Handlers/AdminMenuHandler.php`
 

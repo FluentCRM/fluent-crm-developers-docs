@@ -138,8 +138,8 @@ Every error has the same shape:
 | 401 / 403 | `fpl_forbidden` | Not authenticated (401), or missing the permission (403) |
 | 404 | `fpl_not_found` | The record does not exist, or you cannot see it |
 | 409 | `fpl_conflict` | Your `lock_version` is stale. `data.current` holds the current record. See [Optimistic locking](/fluent-pipeline/getting-started/#optimistic-locking-with-lock-version) |
-| 422 | `fpl_invalid_input` | The request did not validate. `data.errors` lists the problems by field |
-| 429 | `fpl_rate_limited` | Too many requests |
+| 400 / 422 | `fpl_invalid_input` | The request did not validate. `data.errors` lists the problems by field |
+| 429 | `fpl_rate_limited` | Too many requests. Only the public [incoming webhook](/fluent-pipeline/rest-api/operations/public/receive-webhook) URL is rate limited |
 | 500 | `fpl_server_error` | Something failed on the server |
 
 A validation error lists each field with the rule it broke:
