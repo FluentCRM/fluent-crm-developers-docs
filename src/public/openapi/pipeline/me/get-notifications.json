@@ -1,0 +1,221 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/notifications": {
+      "get": {
+        "operationId": "getNotifications",
+        "summary": "Get the notification panel",
+        "description": "Everything the bell shows the signed-in user: today's activities, this month's deals, what is coming up, and the latest notifications. Notifications are kept for 90 days.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/view`, granted by `fpl_view_own_deals` or `fpl_view_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Me"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The panel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "today": {
+                          "type": "object",
+                          "description": "Your activities today: `{due, overdue, done}`."
+                        },
+                        "month": {
+                          "type": "object",
+                          "description": "Your deals this month: `{label, new, won, won_value}`, where `won_value` is `[{currency, value}]` in minor units."
+                        },
+                        "currencies": {
+                          "type": "object",
+                          "description": "Exponent, symbol and name of each currency in `won_value`."
+                        },
+                        "upcoming": {
+                          "type": "array",
+                          "description": "Your next 5 open activities: `{id, title, type, due_at, due_has_time, deal_id, deal_title}`.",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "updates": {
+                          "type": "array",
+                          "description": "Your latest 20 notifications, newest first: `{id, type, deal_id, payload, read, created_at}`. `payload` holds what the sentence needs, such as `deal_title` and `actor_name`.",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "unread": {
+                          "type": "integer",
+                          "description": "Unread notifications, all of them."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "today": {
+                      "due": 1,
+                      "overdue": 3,
+                      "done": 2
+                    },
+                    "month": {
+                      "label": "December",
+                      "new": 8,
+                      "won": 3,
+                      "won_value": [
+                        {
+                          "currency": "USD",
+                          "value": 1840000
+                        }
+                      ]
+                    },
+                    "currencies": {
+                      "USD": {
+                        "exponent": 2,
+                        "symbol": "$",
+                        "name": "US Dollar"
+                      }
+                    },
+                    "upcoming": [
+                      {
+                        "id": 672,
+                        "title": "Send the proposal",
+                        "type": "task",
+                        "due_at": "2026-12-16T15:00:00Z",
+                        "due_has_time": true,
+                        "deal_id": 557,
+                        "deal_title": "Website redesign"
+                      }
+                    ],
+                    "updates": [
+                      {
+                        "id": 57,
+                        "type": "deal_assigned",
+                        "deal_id": 53,
+                        "payload": {
+                          "deal_title": "Brightline Dental \u2014 Website rebuild",
+                          "actor_name": "Sam Okafor"
+                        },
+                        "read": false,
+                        "created_at": "2026-12-15T09:12:40Z"
+                      }
+                    ],
+                    "unread": 4
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

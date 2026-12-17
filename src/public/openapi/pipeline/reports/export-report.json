@@ -1,0 +1,257 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/reports/{report}/export": {
+      "get": {
+        "operationId": "exportReport",
+        "summary": "Export a report as CSV",
+        "description": "The same report as [Get Report](/fluent-pipeline/rest-api/operations/reports/get-report), as CSV text inside JSON, never cached. Money is in **major units** here (`1250.00`), unlike the rest of the API. Totals come first, then one block per list, each headed by its name.\n\n<!-- fpl:access -->\n\n**Required permission:** `reports/view`, granted by `fpl_view_reports` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Reports"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "description": "The report.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "forecast",
+                "won-lost",
+                "funnel",
+                "owners",
+                "sources",
+                "trend",
+                "performance"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day, `YYYY-MM-DD`, in the site's time zone. Default: 29 days before `to`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day, `YYYY-MM-DD`. Default: today. At most 1096 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "pipeline_id",
+            "in": "query",
+            "description": "Only this pipeline.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Only deals owned by this user. Narrows the user's own visibility; never widens it.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "description": "ISO 4217 code. Reports never convert between currencies: they cover one currency at a time. Default: with `pipeline_id`, that pipeline's currency; without it, the default pipeline's. If that currency has no deals in view, the first currency that does.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "description": "`forecast` only, 1 to 24, default 6: how many close months to return. These are the first N calendar months, from today, that have open deals closing, not the next N months: a month with nothing closing is skipped, so the list can reach further out.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "report": {
+                          "type": "string",
+                          "description": "The report."
+                        },
+                        "from": {
+                          "type": "string",
+                          "description": "First day.",
+                          "format": "date"
+                        },
+                        "to": {
+                          "type": "string",
+                          "description": "Last day.",
+                          "format": "date"
+                        },
+                        "filename": {
+                          "type": "string",
+                          "description": "A suggested file name."
+                        },
+                        "csv": {
+                          "type": "string",
+                          "description": "The CSV text."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "report": "summary",
+                    "from": "2026-11-18",
+                    "to": "2026-12-17",
+                    "filename": "fluent-pipeline-summary-2026-11-18-to-2026-12-17.csv",
+                    "csv": "open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value,currency\n39,279250.00,46600.00,6,138400.00,2,41500.00,USD\n\nby_currency\ncurrency,open_count,open_value,weighted_value,won_count,won_value,lost_count,lost_value\nEUR,2,9600.00,960.00,0,0.00,1,4500.00\nJPY,1,1000,100,1,100000,0,0\nUSD,39,279250.00,46600.00,6,138400.00,2,41500.00\n"
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: the record does not exist or is not visible to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/reports/{report}": {
+      "get": {
+        "operationId": "getReport",
+        "summary": "Run a report",
+        "description": "Runs one report over a window of days. Every money figure is in **minor units** of `data.currency`; only deals the user can see are counted, and archived deals never are.\n\n| Report | `data` holds |\n|---|---|\n| `summary` | `open_count`, `open_value`, `weighted_value` (all open deals, whatever the window); `won_count`, `won_value`, `lost_count`, `lost_value` (closed in the window); `by_currency`, the same totals for each currency in view |\n| `forecast` | `months`, sorted by month, each `{month, deal_count, committed, weighted, best_case, won}`. It holds the first `months` months from today that have open deals closing (empty months skipped), plus any month in the `from`\u2013`to` window with won deals, where only `won` is filled. `best_case` is every open deal's value, `weighted` its value \u00d7 probability, `committed` the deals at 75% or more, `won` what was won that month. `past_due`: `{deal_count, value}` of open deals whose close date has passed. `method`: how it is worked out, as a sentence |\n| `won-lost` | `won` and `lost`, each `{count, value, average_value, average_cycle_days}`; `win_rate` (percent, one decimal, or `null`); `lost_reasons`: `[{reason_id, reason, deal_count, lost_value}]`, largest first |\n| `funnel` | `stages`: per stage, `{stage_id, pipeline_id, pipeline_title, stage_title, stage_type, entered, advanced, dropped, conversion_rate, average_days_in_stage}`, counted from stage moves in the window; `bottleneck_stage_id`, the open stage that lost the most deals. Not filtered by currency or owner |\n| `owners` | `owners`: per owner, `{owner_id, open_count, open_value, won_count, won_value, lost_count, win_rate, deals_without_next_activity}` |\n| `sources` | `sources`: per lead source of deals created in the window, `{source, source_id, deal_count, total_value, won_count, won_value, win_rate}` |\n| `trend` | `points`: one per day from the daily snapshots, `{date, open_count, open_value, weighted_value, won_value, lost_value}`; `has_history`: `false` until a snapshot has been taken |\n| `performance` | `unit` (`day` up to 31 days, `week` up to 120, else `month`) and `buckets`: `[{start, created_count, won_count, won_value}]`, empty buckets included |\n\nEvery report also returns `currency`, `currencies` (every currency in view, to offer a switch) and `currency_map`. `meta` repeats the `report` and the window used, and `cached` is `true` when the result was up to 15 minutes old; any deal change clears the cache.\n\nA bad window is 422 with field `from` and rule `invalid_window`. An unknown report is 404.\n\n<!-- fpl:access -->\n\n**Required permission:** `reports/view`, granted by `fpl_view_reports` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Reports"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "description": "The report.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "forecast",
+                "won-lost",
+                "funnel",
+                "owners",
+                "sources",
+                "trend",
+                "performance"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "First day, `YYYY-MM-DD`, in the site's time zone. Default: 29 days before `to`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Last day, `YYYY-MM-DD`. Default: today. At most 1096 days after `from`.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "pipeline_id",
+            "in": "query",
+            "description": "Only this pipeline.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "owner_id",
+            "in": "query",
+            "description": "Only deals owned by this user. Narrows the user's own visibility; never widens it.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "description": "ISO 4217 code. Reports never convert between currencies: they cover one currency at a time. Default: with `pipeline_id`, that pipeline's currency; without it, the default pipeline's. If that currency has no deals in view, the first currency that does.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "months",
+            "in": "query",
+            "description": "`forecast` only, 1 to 24, default 6: how many close months to return. These are the first N calendar months, from today, that have open deals closing, not the next N months: a month with nothing closing is skipped, so the list can reach further out.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "description": "See the table above.",
+                      "properties": {
+                        "currency": {
+                          "type": "string",
+                          "description": "The currency every money figure is in."
+                        },
+                        "currencies": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Currencies in view."
+                        },
+                        "currency_map": {
+                          "type": "object",
+                          "description": "Exponent, symbol and name of each currency, by code."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "open_count": 39,
+                    "open_value": 27925000,
+                    "weighted_value": 4660000,
+                    "won_count": 6,
+                    "won_value": 13840000,
+                    "lost_count": 2,
+                    "lost_value": 4150000,
+                    "currency": "USD",
+                    "currencies": [
+                      "USD"
+                    ],
+                    "currency_map": {
+                      "USD": {
+                        "exponent": 2,
+                        "symbol": "$",
+                        "name": "US Dollar"
+                      }
+                    },
+                    "by_currency": [
+                      {
+                        "open_count": 39,
+                        "open_value": 27925000,
+                        "weighted_value": 4660000,
+                        "won_count": 6,
+                        "won_value": 13840000,
+                        "lost_count": 2,
+                        "lost_value": 4150000,
+                        "currency": "USD"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22",
+                    "report": "summary",
+                    "from": "2026-11-16",
+                    "to": "2026-12-15",
+                    "cached": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: the record does not exist or is not visible to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

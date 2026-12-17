@@ -1,0 +1,277 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/access/roles": {
+      "get": {
+        "operationId": "listRoles",
+        "summary": "List roles",
+        "description": "The roles, the extra capabilities, and what each role may do (`yes`, `no`, `own` or `all`).\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Team Access"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "roles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "extras": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "matrix": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          },
+                          "description": "`{key, label, roles: {admin, manager, rep, viewer}}`."
+                        }
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "roles": [
+                      "admin",
+                      "manager",
+                      "rep",
+                      "viewer"
+                    ],
+                    "extras": [
+                      "fpl_edit_own_deals",
+                      "fpl_edit_all_deals",
+                      "fpl_delete_deals",
+                      "fpl_view_reports",
+                      "fpl_manage_pipelines"
+                    ],
+                    "matrix": [
+                      {
+                        "key": "access",
+                        "label": "Open Fluent Pipeline",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "yes",
+                          "viewer": "yes"
+                        }
+                      },
+                      {
+                        "key": "create",
+                        "label": "Create deals",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "yes",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "edit_own",
+                        "label": "Edit their own deals",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "yes",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "edit_all",
+                        "label": "Edit anyone's deals",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "no",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "reassign",
+                        "label": "Change a deal's owner",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "own",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "delete",
+                        "label": "Erase a deal for good (privacy requests)",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "no",
+                          "rep": "no",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "reports",
+                        "label": "See reports",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "own",
+                          "viewer": "yes"
+                        }
+                      },
+                      {
+                        "key": "pipelines",
+                        "label": "Set up pipelines and stages",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "yes",
+                          "rep": "no",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "settings",
+                        "label": "Settings, team and access",
+                        "roles": {
+                          "admin": "yes",
+                          "manager": "no",
+                          "rep": "no",
+                          "viewer": "no"
+                        }
+                      },
+                      {
+                        "key": "sees",
+                        "label": "Sees by default",
+                        "roles": {
+                          "admin": "all",
+                          "manager": "all",
+                          "rep": "own",
+                          "viewer": "all"
+                        }
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

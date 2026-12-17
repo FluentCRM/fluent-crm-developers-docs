@@ -1,0 +1,1489 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/deals/{id}/items/{item}/restore": {
+      "post": {
+        "operationId": "restoreDealItem",
+        "summary": "Restore an item",
+        "description": "Brings a removed line back.\n\nReturns the item with the deal after the change under `deal`. Fires `fluent_pipeline/deal_items_changed`, plus `deal_updated` and `deal_value_changed` when the deal's value changes.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Deal Items"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Deal id.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "item",
+            "in": "path",
+            "description": "Item id.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "lock_version",
+            "in": "query",
+            "description": "Optional: the deal's `lock_version`.",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The item, with the deal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DealItemWithDeal"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": 41,
+                    "deal_id": 26,
+                    "provider": "manual",
+                    "product_id": null,
+                    "variation_id": null,
+                    "title": "Discovery workshop",
+                    "quantity": "2.0000",
+                    "unit_price": 150000,
+                    "list_price": null,
+                    "discount_amount": 0,
+                    "tax_amount": 0,
+                    "line_total": 300000,
+                    "is_recurring": false,
+                    "billing_interval": null,
+                    "position": "1.0000000000",
+                    "meta": null,
+                    "is_sample": false,
+                    "archived_at": null,
+                    "created_at": "2026-12-15T10:00:00+00:00",
+                    "updated_at": "2026-12-15T10:00:00+00:00",
+                    "deal": {
+                      "id": 26,
+                      "title": "Training rollout",
+                      "pipeline_id": 1,
+                      "stage_id": 1,
+                      "status": "open",
+                      "value": 300000,
+                      "value_source": "items",
+                      "currency": "USD",
+                      "exchange_rate": "1.0000000000",
+                      "base_value": 300000,
+                      "probability": null,
+                      "weighted_base_value": 84000,
+                      "recurring_value": null,
+                      "recurring_interval": null,
+                      "expected_close_date": "2026-11-30",
+                      "owner_id": 7,
+                      "contact_id": 6,
+                      "organization_id": null,
+                      "source": "manual",
+                      "source_id": null,
+                      "source_url": null,
+                      "utm_source": null,
+                      "utm_medium": null,
+                      "utm_campaign": null,
+                      "utm_term": null,
+                      "utm_content": null,
+                      "country": null,
+                      "ip_address": null,
+                      "stage_entered_at": "2026-11-09T06:12:21+00:00",
+                      "rotting_at": "2026-11-23T06:12:21+00:00",
+                      "last_activity_at": null,
+                      "next_activity_at": null,
+                      "won_at": null,
+                      "lost_at": null,
+                      "lost_reason_id": null,
+                      "lost_reason_note": null,
+                      "position": "327680.0000000000",
+                      "lock_version": 1,
+                      "is_sample": true,
+                      "archived_at": null,
+                      "created_by": 7,
+                      "created_at": "2026-11-09T06:12:21+00:00",
+                      "updated_at": "2026-11-09T06:12:21+00:00",
+                      "crm_contact_id": 146276,
+                      "contact": {
+                        "id": 6,
+                        "crm_contact_id": 146276,
+                        "email": "casey@harbor.example",
+                        "first_name": "Casey",
+                        "last_name": "Brooks"
+                      }
+                    }
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: the record does not exist or is not visible to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: validation failed; data.errors lists the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "fpl_conflict: lock_version is stale; data.current holds the current record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "Deal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Deal id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 192 characters."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "The deal's pipeline."
+          },
+          "stage_id": {
+            "type": "integer",
+            "description": "The deal's stage."
+          },
+          "status": {
+            "type": "string",
+            "description": "Follows the stage's type: `open`, `won` or `lost`.",
+            "enum": [
+              "open",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "description": "Deal value in **minor units** of `currency`: `250000` is $2,500.00 in USD."
+          },
+          "value_source": {
+            "type": "string",
+            "description": "Where the value comes from: `manual` (typed in), `items` (the sum of the deal's line items) or `commerce`.",
+            "enum": [
+              "manual",
+              "items",
+              "commerce"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code. Always the pipeline's currency."
+          },
+          "exchange_rate": {
+            "type": "string",
+            "description": "Always `\"1.0000000000\"`: each pipeline has one currency and nothing is converted."
+          },
+          "base_value": {
+            "type": "integer",
+            "description": "Equal to `value` (no conversion). Maintained by the plugin; totals and reports sum this column."
+          },
+          "probability": {
+            "type": "string",
+            "description": "Win probability as a decimal string such as `\"40.00\"`. `null` means the deal inherits its stage's probability.",
+            "nullable": true
+          },
+          "weighted_base_value": {
+            "type": "integer",
+            "description": "`base_value` \u00d7 the effective probability. Maintained by the plugin."
+          },
+          "recurring_value": {
+            "type": "integer",
+            "description": "Recurring value in minor units.",
+            "nullable": true
+          },
+          "recurring_interval": {
+            "type": "string",
+            "description": "Recurring interval.",
+            "nullable": true
+          },
+          "expected_close_date": {
+            "type": "string",
+            "description": "Calendar date (`YYYY-MM-DD`) in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user id of the owner.",
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The primary Pipeline contact's id (not a FluentCRM subscriber id).",
+            "nullable": true
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The Pipeline organization's id.",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the deal came from, such as `fluent_forms`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string",
+            "description": "Page the deal came from.",
+            "nullable": true
+          },
+          "utm_source": {
+            "type": "string",
+            "description": "First-touch UTM value. Once set, never overwritten.",
+            "nullable": true
+          },
+          "utm_medium": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_campaign": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_term": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_content": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "nullable": true
+          },
+          "ip_address": {
+            "type": "string",
+            "description": "Anonymised visitor IP, stored only when IP capture is on.",
+            "nullable": true
+          },
+          "stage_entered_at": {
+            "type": "string",
+            "description": "When the deal entered its current stage (RFC 3339, UTC).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rotting_at": {
+            "type": "string",
+            "description": "When the deal starts rotting. `null` for closed deals and stages that never rot. Maintained by the plugin.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_at": {
+            "type": "string",
+            "description": "Latest activity on the deal.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "next_activity_at": {
+            "type": "string",
+            "description": "Due time of the next open activity.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "won_at": {
+            "type": "string",
+            "description": "When the deal was won.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_at": {
+            "type": "string",
+            "description": "When the deal was lost.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_reason_id": {
+            "type": "integer",
+            "description": "Lost reason id, on a lost deal.",
+            "nullable": true
+          },
+          "lost_reason_note": {
+            "type": "string",
+            "description": "Free-text note on a lost deal.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the stage, as a decimal string."
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Version for optimistic locking. Send it back with every write; it goes up by one on each change."
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the deal was archived.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id of the creator.",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "crm_contact_id": {
+            "type": "integer",
+            "description": "FluentCRM subscriber id of the primary contact, or `null`.",
+            "nullable": true
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "The primary contact, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Pipeline contact id."
+              },
+              "crm_contact_id": {
+                "type": "integer",
+                "description": "FluentCRM subscriber id.",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "description": "Email.",
+                "nullable": true
+              },
+              "first_name": {
+                "type": "string",
+                "description": "First name.",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "description": "Last name.",
+                "nullable": true
+              }
+            }
+          }
+        }
+      },
+      "DealCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Deal id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 192 characters."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "The deal's pipeline."
+          },
+          "stage_id": {
+            "type": "integer",
+            "description": "The deal's stage."
+          },
+          "status": {
+            "type": "string",
+            "description": "Follows the stage's type: `open`, `won` or `lost`.",
+            "enum": [
+              "open",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "description": "Deal value in **minor units** of `currency`: `250000` is $2,500.00 in USD."
+          },
+          "value_source": {
+            "type": "string",
+            "description": "Where the value comes from: `manual` (typed in), `items` (the sum of the deal's line items) or `commerce`.",
+            "enum": [
+              "manual",
+              "items",
+              "commerce"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code. Always the pipeline's currency."
+          },
+          "exchange_rate": {
+            "type": "string",
+            "description": "Always `\"1.0000000000\"`: each pipeline has one currency and nothing is converted."
+          },
+          "base_value": {
+            "type": "integer",
+            "description": "Equal to `value` (no conversion). Maintained by the plugin; totals and reports sum this column."
+          },
+          "probability": {
+            "type": "string",
+            "description": "Win probability as a decimal string such as `\"40.00\"`. `null` means the deal inherits its stage's probability.",
+            "nullable": true
+          },
+          "weighted_base_value": {
+            "type": "integer",
+            "description": "`base_value` \u00d7 the effective probability. Maintained by the plugin."
+          },
+          "recurring_value": {
+            "type": "integer",
+            "description": "Recurring value in minor units.",
+            "nullable": true
+          },
+          "recurring_interval": {
+            "type": "string",
+            "description": "Recurring interval.",
+            "nullable": true
+          },
+          "expected_close_date": {
+            "type": "string",
+            "description": "Calendar date (`YYYY-MM-DD`) in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user id of the owner.",
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The primary Pipeline contact's id (not a FluentCRM subscriber id).",
+            "nullable": true
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The Pipeline organization's id.",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the deal came from, such as `fluent_forms`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string",
+            "description": "Page the deal came from.",
+            "nullable": true
+          },
+          "utm_source": {
+            "type": "string",
+            "description": "First-touch UTM value. Once set, never overwritten.",
+            "nullable": true
+          },
+          "utm_medium": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_campaign": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_term": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_content": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "nullable": true
+          },
+          "ip_address": {
+            "type": "string",
+            "description": "Anonymised visitor IP, stored only when IP capture is on.",
+            "nullable": true
+          },
+          "stage_entered_at": {
+            "type": "string",
+            "description": "When the deal entered its current stage (RFC 3339, UTC).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rotting_at": {
+            "type": "string",
+            "description": "When the deal starts rotting. `null` for closed deals and stages that never rot. Maintained by the plugin.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_at": {
+            "type": "string",
+            "description": "Latest activity on the deal.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "next_activity_at": {
+            "type": "string",
+            "description": "Due time of the next open activity.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "won_at": {
+            "type": "string",
+            "description": "When the deal was won.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_at": {
+            "type": "string",
+            "description": "When the deal was lost.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_reason_id": {
+            "type": "integer",
+            "description": "Lost reason id, on a lost deal.",
+            "nullable": true
+          },
+          "lost_reason_note": {
+            "type": "string",
+            "description": "Free-text note on a lost deal.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the stage, as a decimal string."
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Version for optimistic locking. Send it back with every write; it goes up by one on each change."
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the deal was archived.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id of the creator.",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "crm_contact_id": {
+            "type": "integer",
+            "description": "FluentCRM subscriber id of the primary contact, or `null`.",
+            "nullable": true
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "The primary contact, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Pipeline contact id."
+              },
+              "crm_contact_id": {
+                "type": "integer",
+                "description": "FluentCRM subscriber id.",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "description": "Email.",
+                "nullable": true
+              },
+              "first_name": {
+                "type": "string",
+                "description": "First name.",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "description": "Last name.",
+                "nullable": true
+              },
+              "phone": {
+                "type": "string",
+                "description": "Phone.",
+                "nullable": true
+              },
+              "job_title": {
+                "type": "string",
+                "description": "Job title.",
+                "nullable": true
+              },
+              "source": {
+                "type": "string",
+                "description": "`local` for Pipeline's own record, `crm` when FluentCRM's values were overlaid."
+              }
+            }
+          },
+          "owner": {
+            "type": "object",
+            "nullable": true,
+            "description": "The owner, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "WordPress user id."
+              },
+              "name": {
+                "type": "string",
+                "description": "Display name."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email."
+              }
+            }
+          },
+          "organization": {
+            "type": "object",
+            "nullable": true,
+            "description": "The organization, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Pipeline organization id."
+              },
+              "name": {
+                "type": "string",
+                "description": "Name."
+              },
+              "crm_company_id": {
+                "type": "integer",
+                "description": "FluentCRM company id.",
+                "nullable": true
+              }
+            }
+          },
+          "next_activity": {
+            "type": "object",
+            "nullable": true,
+            "description": "The earliest open, dated activity.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Activity id."
+              },
+              "type": {
+                "type": "string",
+                "description": "Activity type."
+              },
+              "title": {
+                "type": "string",
+                "description": "Title."
+              },
+              "assigned_to": {
+                "type": "integer",
+                "description": "Assignee user id.",
+                "nullable": true
+              },
+              "due_has_time": {
+                "type": "boolean",
+                "description": "Whether the due date has a time."
+              },
+              "due_date": {
+                "type": "string",
+                "description": "Due date."
+              }
+            }
+          },
+          "card_fields": {
+            "type": "array",
+            "description": "Custom field values set to show on the board card.",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "DealRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Deal id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Up to 192 characters."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "The deal's pipeline."
+          },
+          "stage_id": {
+            "type": "integer",
+            "description": "The deal's stage."
+          },
+          "status": {
+            "type": "string",
+            "description": "Follows the stage's type: `open`, `won` or `lost`.",
+            "enum": [
+              "open",
+              "won",
+              "lost"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "description": "Deal value in **minor units** of `currency`: `250000` is $2,500.00 in USD."
+          },
+          "value_source": {
+            "type": "string",
+            "description": "Where the value comes from: `manual` (typed in), `items` (the sum of the deal's line items) or `commerce`.",
+            "enum": [
+              "manual",
+              "items",
+              "commerce"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 code. Always the pipeline's currency."
+          },
+          "exchange_rate": {
+            "type": "string",
+            "description": "Always `\"1.0000000000\"`: each pipeline has one currency and nothing is converted."
+          },
+          "base_value": {
+            "type": "integer",
+            "description": "Equal to `value` (no conversion). Maintained by the plugin; totals and reports sum this column."
+          },
+          "probability": {
+            "type": "string",
+            "description": "Win probability as a decimal string such as `\"40.00\"`. `null` means the deal inherits its stage's probability.",
+            "nullable": true
+          },
+          "weighted_base_value": {
+            "type": "integer",
+            "description": "`base_value` \u00d7 the effective probability. Maintained by the plugin."
+          },
+          "recurring_value": {
+            "type": "integer",
+            "description": "Recurring value in minor units.",
+            "nullable": true
+          },
+          "recurring_interval": {
+            "type": "string",
+            "description": "Recurring interval.",
+            "nullable": true
+          },
+          "expected_close_date": {
+            "type": "string",
+            "description": "Calendar date (`YYYY-MM-DD`) in the site's time zone.",
+            "format": "date",
+            "nullable": true
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "WordPress user id of the owner.",
+            "nullable": true
+          },
+          "contact_id": {
+            "type": "integer",
+            "description": "The primary Pipeline contact's id (not a FluentCRM subscriber id).",
+            "nullable": true
+          },
+          "organization_id": {
+            "type": "integer",
+            "description": "The Pipeline organization's id.",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the deal came from, such as `fluent_forms`.",
+            "nullable": true
+          },
+          "source_id": {
+            "type": "string",
+            "description": "Id within the source.",
+            "nullable": true
+          },
+          "source_url": {
+            "type": "string",
+            "description": "Page the deal came from.",
+            "nullable": true
+          },
+          "utm_source": {
+            "type": "string",
+            "description": "First-touch UTM value. Once set, never overwritten.",
+            "nullable": true
+          },
+          "utm_medium": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_campaign": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_term": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "utm_content": {
+            "type": "string",
+            "description": "First-touch UTM value.",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "description": "ISO 3166-1 alpha-2 code.",
+            "nullable": true
+          },
+          "ip_address": {
+            "type": "string",
+            "description": "Anonymised visitor IP, stored only when IP capture is on.",
+            "nullable": true
+          },
+          "stage_entered_at": {
+            "type": "string",
+            "description": "When the deal entered its current stage (RFC 3339, UTC).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rotting_at": {
+            "type": "string",
+            "description": "When the deal starts rotting. `null` for closed deals and stages that never rot. Maintained by the plugin.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_activity_at": {
+            "type": "string",
+            "description": "Latest activity on the deal.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "next_activity_at": {
+            "type": "string",
+            "description": "Due time of the next open activity.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "won_at": {
+            "type": "string",
+            "description": "When the deal was won.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_at": {
+            "type": "string",
+            "description": "When the deal was lost.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lost_reason_id": {
+            "type": "integer",
+            "description": "Lost reason id, on a lost deal.",
+            "nullable": true
+          },
+          "lost_reason_note": {
+            "type": "string",
+            "description": "Free-text note on a lost deal.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the stage, as a decimal string."
+          },
+          "lock_version": {
+            "type": "integer",
+            "description": "Version for optimistic locking. Send it back with every write; it goes up by one on each change."
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the deal was archived.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_by": {
+            "type": "integer",
+            "description": "WordPress user id of the creator.",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "crm_contact_id": {
+            "type": "integer",
+            "description": "FluentCRM subscriber id of the primary contact, or `null`.",
+            "nullable": true
+          },
+          "contact": {
+            "type": "object",
+            "nullable": true,
+            "description": "The primary contact, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Pipeline contact id."
+              },
+              "crm_contact_id": {
+                "type": "integer",
+                "description": "FluentCRM subscriber id.",
+                "nullable": true
+              },
+              "email": {
+                "type": "string",
+                "description": "Email.",
+                "nullable": true
+              },
+              "first_name": {
+                "type": "string",
+                "description": "First name.",
+                "nullable": true
+              },
+              "last_name": {
+                "type": "string",
+                "description": "Last name.",
+                "nullable": true
+              },
+              "phone": {
+                "type": "string",
+                "description": "Phone.",
+                "nullable": true
+              },
+              "job_title": {
+                "type": "string",
+                "description": "Job title.",
+                "nullable": true
+              },
+              "source": {
+                "type": "string",
+                "description": "`local` for Pipeline's own record, `crm` when FluentCRM's values were overlaid."
+              },
+              "crm_missing": {
+                "type": "boolean",
+                "description": "`true` when the linked FluentCRM subscriber no longer exists."
+              }
+            }
+          },
+          "owner": {
+            "type": "object",
+            "nullable": true,
+            "description": "The owner, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "WordPress user id."
+              },
+              "name": {
+                "type": "string",
+                "description": "Display name."
+              },
+              "email": {
+                "type": "string",
+                "description": "Email."
+              }
+            }
+          },
+          "organization": {
+            "type": "object",
+            "nullable": true,
+            "description": "The organization, or `null`.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Pipeline organization id."
+              },
+              "name": {
+                "type": "string",
+                "description": "Name."
+              },
+              "crm_company_id": {
+                "type": "integer",
+                "description": "FluentCRM company id.",
+                "nullable": true
+              }
+            }
+          },
+          "next_activity": {
+            "type": "object",
+            "nullable": true,
+            "description": "The earliest open, dated activity.",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "description": "Activity id."
+              },
+              "type": {
+                "type": "string",
+                "description": "Activity type."
+              },
+              "title": {
+                "type": "string",
+                "description": "Title."
+              },
+              "assigned_to": {
+                "type": "integer",
+                "description": "Assignee user id.",
+                "nullable": true
+              },
+              "due_has_time": {
+                "type": "boolean",
+                "description": "Whether the due date has a time."
+              },
+              "due_date": {
+                "type": "string",
+                "description": "Due date."
+              }
+            }
+          },
+          "card_fields": {
+            "type": "array",
+            "description": "Custom field values set to show on the board card.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "companies_available": {
+            "type": "boolean",
+            "description": "Whether FluentCRM's company module is on."
+          },
+          "can_edit": {
+            "type": "boolean",
+            "description": "Whether the current user may edit this deal."
+          },
+          "can_log": {
+            "type": "boolean",
+            "description": "Whether the current user may log activities on it."
+          },
+          "custom_fields": {
+            "type": "array",
+            "description": "Every custom field that applies to the deal's pipeline, with its value.",
+            "items": {
+              "$ref": "#/components/schemas/CustomFieldValue"
+            }
+          }
+        }
+      },
+      "CustomFieldValue": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Custom field id."
+          },
+          "label": {
+            "type": "string",
+            "description": "Field label."
+          },
+          "type": {
+            "type": "string",
+            "description": "Field type, such as `text`, `number`, `select`, `checkbox`."
+          },
+          "is_required": {
+            "type": "boolean",
+            "description": "Whether the field is required."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Choices, for choice types."
+          },
+          "value": {
+            "type": "string",
+            "description": "Stored value as a string, or `null`.",
+            "nullable": true
+          },
+          "display": {
+            "type": "string",
+            "description": "Formatted value for display, where it differs.",
+            "nullable": true
+          }
+        }
+      },
+      "DealItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Item id."
+          },
+          "deal_id": {
+            "type": "integer",
+            "description": "The deal."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Where the product comes from. `manual` for a typed-in line."
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "Product id at the provider.",
+            "nullable": true
+          },
+          "variation_id": {
+            "type": "integer",
+            "description": "Variation id at the provider.",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Line description, up to 255 characters."
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Decimal string with 4 places, such as `\"2.0000\"`."
+          },
+          "unit_price": {
+            "type": "integer",
+            "description": "Minor units."
+          },
+          "list_price": {
+            "type": "integer",
+            "description": "Reference price in minor units. Not used in the total.",
+            "nullable": true
+          },
+          "discount_amount": {
+            "type": "integer",
+            "description": "Discount on the whole line, minor units."
+          },
+          "tax_amount": {
+            "type": "integer",
+            "description": "Tax on the whole line, minor units. Added on top."
+          },
+          "line_total": {
+            "type": "integer",
+            "description": "quantity \u00d7 unit_price (rounded half up) \u2212 discount + tax, minor units. Calculated by the plugin."
+          },
+          "is_recurring": {
+            "type": "boolean",
+            "description": "Whether the line recurs."
+          },
+          "billing_interval": {
+            "type": "string",
+            "description": "`month` or `year` for a recurring line.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the deal."
+          },
+          "meta": {
+            "type": "object",
+            "description": "Free-form data.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the line was removed.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          }
+        }
+      },
+      "DealItemWithDeal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Item id."
+          },
+          "deal_id": {
+            "type": "integer",
+            "description": "The deal."
+          },
+          "provider": {
+            "type": "string",
+            "description": "Where the product comes from. `manual` for a typed-in line."
+          },
+          "product_id": {
+            "type": "integer",
+            "description": "Product id at the provider.",
+            "nullable": true
+          },
+          "variation_id": {
+            "type": "integer",
+            "description": "Variation id at the provider.",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Line description, up to 255 characters."
+          },
+          "quantity": {
+            "type": "string",
+            "description": "Decimal string with 4 places, such as `\"2.0000\"`."
+          },
+          "unit_price": {
+            "type": "integer",
+            "description": "Minor units."
+          },
+          "list_price": {
+            "type": "integer",
+            "description": "Reference price in minor units. Not used in the total.",
+            "nullable": true
+          },
+          "discount_amount": {
+            "type": "integer",
+            "description": "Discount on the whole line, minor units."
+          },
+          "tax_amount": {
+            "type": "integer",
+            "description": "Tax on the whole line, minor units. Added on top."
+          },
+          "line_total": {
+            "type": "integer",
+            "description": "quantity \u00d7 unit_price (rounded half up) \u2212 discount + tax, minor units. Calculated by the plugin."
+          },
+          "is_recurring": {
+            "type": "boolean",
+            "description": "Whether the line recurs."
+          },
+          "billing_interval": {
+            "type": "string",
+            "description": "`month` or `year` for a recurring line.",
+            "nullable": true
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort key within the deal."
+          },
+          "meta": {
+            "type": "object",
+            "description": "Free-form data.",
+            "nullable": true
+          },
+          "is_sample": {
+            "type": "boolean",
+            "description": "Part of the sample data."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When the line was removed.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "RFC 3339, UTC.",
+            "format": "date-time"
+          },
+          "deal": {
+            "$ref": "#/components/schemas/Deal"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

@@ -5,6 +5,7 @@ import hooksSidebar from './sidebars/hooks.js'
 import helpersSidebar from './sidebars/helpers.js'
 import modulesSidebar from './sidebars/modules.js'
 import restApiSidebar from './sidebars/rest-api.js'
+import fluentPipelineSidebar from './sidebars/fluent-pipeline.js'
 
 import { defineConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
@@ -221,6 +222,18 @@ export default withMermaid(defineConfig({
                     { text: 'Extending the REST API', link: '/rest-api/extending/' },
                 ],
             },
+            {
+                text: 'Fluent Pipeline',
+                items: [
+                    { text: 'Overview', link: '/fluent-pipeline/' },
+                    { text: 'Getting Started', link: '/fluent-pipeline/getting-started/' },
+                    { text: 'REST API', link: '/fluent-pipeline/rest-api/' },
+                    { text: 'Hooks', link: '/fluent-pipeline/hooks/' },
+                    { text: 'Database', link: '/fluent-pipeline/database/' },
+                    { text: 'FluentCRM Automations', link: '/fluent-pipeline/integrations/fluentcrm' },
+                    { text: 'AI Assistants (MCP)', link: '/fluent-pipeline/integrations/mcp' },
+                ],
+            },
         ],
 
         sidebar: {
@@ -230,6 +243,7 @@ export default withMermaid(defineConfig({
             '/helpers/': helpersSidebar,
             '/modules/': modulesSidebar,
             '/rest-api/': restApiSidebar,
+            '/fluent-pipeline/': fluentPipelineSidebar,
         },
 
         outline: {

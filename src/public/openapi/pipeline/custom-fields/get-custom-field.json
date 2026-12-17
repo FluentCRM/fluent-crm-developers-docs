@@ -1,0 +1,246 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/custom-fields/{id}": {
+      "get": {
+        "operationId": "getCustomField",
+        "summary": "Get a custom field",
+        "description": "One custom field, archived or not.\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Custom Fields"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Custom field id.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CustomField"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": 1,
+                    "pipeline_id": 1,
+                    "object_type": "deal",
+                    "field_key": "team_size",
+                    "label": "Team size",
+                    "type": "number",
+                    "options": [],
+                    "is_required": false,
+                    "show_on_card": false,
+                    "position": "1.0000000000",
+                    "archived_at": null
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: the record does not exist or is not visible to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "CustomField": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Field id."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "`0` for every pipeline, else the one pipeline it belongs to."
+          },
+          "object_type": {
+            "type": "string",
+            "description": "What it is on.",
+            "enum": [
+              "deal",
+              "contact",
+              "organization"
+            ]
+          },
+          "field_key": {
+            "type": "string",
+            "description": "Unique key within its pipeline and object type. Cannot change."
+          },
+          "label": {
+            "type": "string",
+            "description": "Up to 192 characters."
+          },
+          "type": {
+            "type": "string",
+            "description": "Field type.",
+            "enum": [
+              "text",
+              "textarea",
+              "number",
+              "money",
+              "date",
+              "select",
+              "multiselect",
+              "checkbox",
+              "url",
+              "email",
+              "phone",
+              "user",
+              "ai"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Choices, for `select` and `multiselect`; otherwise empty."
+          },
+          "is_required": {
+            "type": "boolean",
+            "description": "Shown as required in the app. The API does not enforce it."
+          },
+          "show_on_card": {
+            "type": "boolean",
+            "description": "Shown on board cards."
+          },
+          "position": {
+            "type": "string",
+            "description": "Sort order, as a decimal string."
+          },
+          "archived_at": {
+            "type": "string",
+            "description": "When it was archived.",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}

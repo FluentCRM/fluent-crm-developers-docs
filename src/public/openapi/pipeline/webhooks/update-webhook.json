@@ -1,0 +1,293 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Fluent Pipeline API",
+    "description": "REST API for Fluent Pipeline, the deals and sales pipeline addon for FluentCRM.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/pipeline/webhooks/inbound/{id}": {
+      "put": {
+        "operationId": "updateWebhook",
+        "summary": "Change an incoming webhook",
+        "description": "Changes only the keys sent. The URL stays the same; to replace it, revoke this webhook and create another. 422 errors: `title` / `required`, `pipeline_id` / `not_found`, `stage_id` / `not_found`, `owner_mode` / `in`, `owner_id` / `not_member`, `pool` / `required`. A revoked webhook is 404.\n\n<!-- fpl:access -->\n\n**Required permission:** `settings/manage`, granted by `fpl_manage_settings` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "tags": [
+          "Webhooks"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Webhook id.",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "Required. Up to 192 characters."
+                  },
+                  "pipeline_id": {
+                    "type": "integer",
+                    "description": "Required. An unarchived pipeline."
+                  },
+                  "stage_id": {
+                    "type": "integer",
+                    "description": "An open stage of that pipeline. Default: its first stage.",
+                    "nullable": true
+                  },
+                  "owner_mode": {
+                    "type": "string",
+                    "description": "Default `default`.",
+                    "enum": [
+                      "user",
+                      "round_robin",
+                      "default"
+                    ]
+                  },
+                  "owner_id": {
+                    "type": "integer",
+                    "description": "Required for `user`: a team member."
+                  },
+                  "pool": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer"
+                    },
+                    "description": "Required for `round_robin`: team members' user ids."
+                  }
+                }
+              },
+              "example": {
+                "owner_mode": "user",
+                "owner_id": 7
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The webhook after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InboundWebhook"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "request_id": {
+                          "type": "string",
+                          "description": "Correlation id, also in the X-Fpl-Request-Id header."
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": {
+                    "id": 4,
+                    "title": "Contact form on the marketing site",
+                    "pipeline_id": 1,
+                    "stage_id": null,
+                    "owner_mode": "user",
+                    "owner_id": 7,
+                    "pool": [],
+                    "url_hint": "https://example.com/wp-json/fluent-crm/v2/pipeline/inbound/\u2022\u2022\u2022\u20228bb5",
+                    "can_copy": true,
+                    "use_count": 18,
+                    "last_used_at": "2026-12-14T16:02:11Z"
+                  },
+                  "meta": {
+                    "request_id": "fpl_9f1a37b2-1ab3-4eb0-8335-cd2be5f36f22"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "fpl_forbidden: not authenticated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "fpl_forbidden: the user lacks the permission this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "fpl_not_found: the record does not exist or is not visible to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "fpl_invalid_input: validation failed; data.errors lists the fields.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, always starting with fpl_."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable message."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code."
+              },
+              "request_id": {
+                "type": "string",
+                "description": "Correlation id, also in the X-Fpl-Request-Id header."
+              },
+              "errors": {
+                "type": "object",
+                "description": "Only when validation failed (422): field name => list of {rule, message}."
+              },
+              "current": {
+                "type": "object",
+                "description": "Only on 409 fpl_conflict: the record as it is now."
+              }
+            }
+          }
+        }
+      },
+      "InboundWebhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Webhook id."
+          },
+          "title": {
+            "type": "string",
+            "description": "Label, up to 192 characters."
+          },
+          "pipeline_id": {
+            "type": "integer",
+            "description": "Pipeline new deals go to."
+          },
+          "stage_id": {
+            "type": "integer",
+            "description": "Stage new deals go to; `null` for the pipeline's first stage.",
+            "nullable": true
+          },
+          "owner_mode": {
+            "type": "string",
+            "description": "`user`: always `owner_id`. `round_robin`: in turn among `pool`. `default`: the workspace's default owner.",
+            "enum": [
+              "user",
+              "round_robin",
+              "default"
+            ]
+          },
+          "owner_id": {
+            "type": "integer",
+            "description": "Owner when `owner_mode` is `user`.",
+            "nullable": true
+          },
+          "pool": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "User ids for `round_robin`."
+          },
+          "url_hint": {
+            "type": "string",
+            "description": "The URL with the secret hidden, ending in its last 4 characters."
+          },
+          "can_copy": {
+            "type": "boolean",
+            "description": "Whether Get Webhook URL can show the full URL."
+          },
+          "use_count": {
+            "type": "integer",
+            "description": "Requests received."
+          },
+          "last_used_at": {
+            "type": "string",
+            "description": "Last request.",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords: Basic auth with username:application_password."
+      }
+    }
+  }
+}
