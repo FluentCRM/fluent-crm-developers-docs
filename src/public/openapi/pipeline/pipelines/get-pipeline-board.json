@@ -98,7 +98,7 @@
                                 "properties": {
                                   "deal_count": {
                                     "type": "integer",
-                                    "description": "Open deals in the stage."
+                                    "description": "Deals in the stage that you can see and that match `filters`, whatever their status: a Won or Lost stage counts its won or lost deals. Archived deals are not counted."
                                   },
                                   "base_value": {
                                     "type": "integer",

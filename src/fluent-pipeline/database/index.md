@@ -7,7 +7,7 @@ description: "Fluent Pipeline's fpl_* tables: naming, column conventions, and wh
 
 <Badge type="tip" vertical="top" text="Fluent Pipeline" />
 
-Fluent Pipeline keeps its own records in tables prefixed `fpl_`. Contacts and companies are FluentCRM's, in `fc_subscribers` and `fc_companies`; Fluent Pipeline points at them and never copies them.
+Fluent Pipeline keeps its own records in tables prefixed `fpl_`. Contacts and companies are FluentCRM's, in `fc_subscribers` and `fc_companies`. Fluent Pipeline links to them from [`fpl_contacts` and `fpl_organizations`](/fluent-pipeline/database/contacts), which keep only a small cached copy (a contact's email, name and phone; a company's name) so its own lists and reports can join on them. The deal record reads the live values from FluentCRM.
 
 ::: info Table prefix
 Table names are shown without the WordPress prefix. On a default install `fpl_deals` is stored as `wp_fpl_deals`; use `$wpdb->prefix` in code.

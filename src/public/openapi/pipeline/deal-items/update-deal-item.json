@@ -27,7 +27,7 @@
       "put": {
         "operationId": "replaceDealItem",
         "summary": "Replace an item",
-        "description": "**Full replacement:** fields you leave out go back to their defaults; `title` is required. A removed item cannot be edited (404).\n\nReturns the item with the deal after the change under `deal`. Fires `fluent_pipeline/deal_items_changed`, plus `deal_updated` and `deal_value_changed` when the deal's value changes.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "description": "**Full replacement:** fields you leave out go back to their defaults, except `title`, which keeps its current text when you leave it out. An empty `title` is 422 (`title` / `required`). A removed item cannot be edited (404).\n\nReturns the item with the deal after the change under `deal`. Fires `fluent_pipeline/deal_items_changed`, plus `deal_updated` and `deal_value_changed` when the deal's value changes.\n\n<!-- fpl:access -->\n\n**Required permission:** `deals/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
         "tags": [
           "Deal Items"
         ],
@@ -124,10 +124,7 @@
                     "type": "integer",
                     "description": "Optional: the deal's `lock_version`. When sent, a stale value fails with 409; when left out, the write retries on a conflict."
                   }
-                },
-                "required": [
-                  "title"
-                ]
+                }
               },
               "example": {
                 "title": "Discovery workshop",

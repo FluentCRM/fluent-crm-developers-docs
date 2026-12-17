@@ -91,17 +91,30 @@
                     "meta": {
                       "type": "object",
                       "properties": {
-                        "total": {
-                          "type": "integer",
-                          "description": "Total matching rows."
+                        "next_cursor": {
+                          "type": "string",
+                          "nullable": true,
+                          "description": "Pass as `cursor` for the next page. `null` on the last page."
                         },
-                        "page": {
-                          "type": "integer",
-                          "description": "Current page, from 1."
+                        "has_more": {
+                          "type": "boolean",
+                          "description": "Whether another page follows."
                         },
                         "per_page": {
                           "type": "integer",
                           "description": "Rows per page."
+                        },
+                        "stage": {
+                          "type": "object",
+                          "description": "The stage, with the fields of the Stage object."
+                        },
+                        "base_currency": {
+                          "type": "string",
+                          "description": "The pipeline's currency."
+                        },
+                        "currencies": {
+                          "type": "object",
+                          "description": "Exponent, symbol and name of each currency on the page, keyed by ISO code."
                         },
                         "request_id": {
                           "type": "string",
@@ -179,8 +192,8 @@
                     }
                   ],
                   "meta": {
-                    "next_cursor": null,
-                    "has_more": false,
+                    "next_cursor": "eyJwb3NpdGlvbiI6IjEzMTA3Mi4wMDAwMDAwMDAwIiwiaWQiOjU4fQ",
+                    "has_more": true,
                     "stage": {
                       "id": 1,
                       "pipeline_id": 1,
@@ -205,7 +218,7 @@
                         "name": "US Dollar"
                       }
                     },
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
                   }
                 }
               }

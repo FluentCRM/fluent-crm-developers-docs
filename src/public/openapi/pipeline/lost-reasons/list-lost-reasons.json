@@ -49,7 +49,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Lost reasons.",
+            "description": "Lost reasons. The whole list, not paged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -64,17 +64,18 @@
                     "meta": {
                       "type": "object",
                       "properties": {
-                        "total": {
-                          "type": "integer",
-                          "description": "Total matching rows."
-                        },
-                        "page": {
-                          "type": "integer",
-                          "description": "Current page, from 1."
-                        },
-                        "per_page": {
-                          "type": "integer",
-                          "description": "Rows per page."
+                        "rules": {
+                          "type": "object",
+                          "properties": {
+                            "require_reason": {
+                              "type": "boolean",
+                              "description": "Whether losing a deal requires a reason."
+                            },
+                            "allow_other": {
+                              "type": "boolean",
+                              "description": "Whether a free-text note may stand in for a listed reason."
+                            }
+                          }
                         },
                         "request_id": {
                           "type": "string",
@@ -113,7 +114,7 @@
                       "require_reason": true,
                       "allow_other": true
                     },
-                    "request_id": "fpl_98dd7c8c-102a-4bd2-982a-39895723952d"
+                    "request_id": "fpl_43ff3889-e767-46f0-a8f3-a63218b68b18"
                   }
                 }
               }

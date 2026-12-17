@@ -27,7 +27,7 @@
       "post": {
         "operationId": "sendDealEmail",
         "summary": "Email a contact on a deal",
-        "description": "Sends an HTML email to a person on the deal through `wp_mail()`, from the current user's name and FluentCRM's from-address, with replies going to the current user. The contact's FluentCRM status must be subscribed, transactional or pending.\n\nThe email is sent first and logged after: if sending fails (500) nothing is logged. A sent email shows in the history as an `email` activity with outcome `sent`.\n\nFires `fluent_pipeline/activity_created` and `activity_completed`.\n\n<!-- fpl:access -->\n\n**Required permission:** `activities/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
+        "description": "Sends an HTML email to a person on the deal through `wp_mail()`, from the current user's name and FluentCRM's from-address, with replies going to the current user. The contact's FluentCRM status must be subscribed, transactional or pending.\n\nA sent email shows in the history as an `email` activity with outcome `sent`. Two different failures both answer **500**, and the `message` tells them apart:\n\n- *The email was not sent: \u2026* Nothing went out and nothing was logged. Safe to retry.\n- *The email was sent, but it could not be added to the history. Do not send it again.* The email **did** go out. Do not retry, or the contact gets it twice.\n\nFires `fluent_pipeline/activity_created` and `activity_completed`.\n\n<!-- fpl:access -->\n\n**Required permission:** `activities/edit`, granted by `fpl_edit_own_deals` or `fpl_edit_all_deals` (the user must also hold `fpl_access`).\n\n<!-- /fpl:access -->",
         "tags": [
           "Activities"
         ],
@@ -280,7 +280,7 @@
             }
           },
           "500": {
-            "description": "fpl_server_error: the email could not be sent; nothing was logged.",
+            "description": "fpl_server_error: either the email was not sent and nothing was logged (safe to retry), or it was sent but not logged (do not retry). Read `message`.",
             "content": {
               "application/json": {
                 "schema": {

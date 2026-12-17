@@ -73,13 +73,29 @@ A page of a list:
 }
 ```
 
+A cursor page, used where a list is read a page at a time from the top (the cards in a board column):
+
+```json
+{
+  "data": [ { "id": 12 }, { "id": 13 } ],
+  "meta": { "next_cursor": "eyJwb3NpdGlvbiI6IjEzMTA3Mi4wMDAwMDAwMDAwIiwiaWQiOjU4fQ", "has_more": true, "per_page": 25, "request_id": "4f1c…" }
+}
+```
+
 A create returns **`201`** with the new record in `data`.
 
 Every response also carries the request id in the `X-Fpl-Request-Id` header. Quote it when you report a problem.
 
 ## Pagination
 
-List routes take `page` (from 1) and `per_page` (default `25`, maximum `100`). A value out of range falls back to the default or the maximum instead of failing.
+Paged lists take `page` (from 1) and `per_page` (default `25`, maximum `100`) and return `total`, `page` and `per_page` in `meta`. A value out of range falls back to the default or the maximum instead of failing. [My Day](/fluent-pipeline/rest-api/operations/activities/get-my-day) defaults `per_page` to `20`.
+
+Two lists page differently:
+
+- [List Stage Deals](/fluent-pipeline/rest-api/operations/stages/list-stage-deals) takes a `cursor` instead of `page`. Send back the `next_cursor` from the previous page until `has_more` is `false`. There is no `total`.
+- The [board](/fluent-pipeline/rest-api/operations/pipelines/get-pipeline-board) ignores `page`: it returns the first cursor page of every stage, and you read further with List Stage Deals.
+
+Some short lists, such as lost reasons and custom fields, are not paged at all: `data` is the whole list.
 
 ## Deal filters
 
@@ -122,9 +138,7 @@ Every error has the same shape:
 | 401 / 403 | `fpl_forbidden` | Not authenticated (401), or missing the permission (403) |
 | 404 | `fpl_not_found` | The record does not exist, or you cannot see it |
 | 409 | `fpl_conflict` | Your `lock_version` is stale. `data.current` holds the current record. See [Optimistic locking](/fluent-pipeline/getting-started/#optimistic-locking-with-lock-version) |
-| 402 | `fpl_limit_reached` | A free-tier limit was reached |
 | 422 | `fpl_invalid_input` | The request did not validate. `data.errors` lists the problems by field |
-| 424 | `fpl_dependency_missing` | A plugin this route needs is not active |
 | 429 | `fpl_rate_limited` | Too many requests |
 | 500 | `fpl_server_error` | Something failed on the server |
 
