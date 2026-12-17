@@ -80,7 +80,7 @@
                   },
                   "value": {
                     "type": "integer",
-                    "description": "Set the value in the same write, in minor units."
+                    "description": "Set the value in the same write, in minor units. While `value_source` is `items`, a different value is 422 (`value` / `value_locked_to_items`): unlink first."
                   }
                 },
                 "required": [

@@ -60,7 +60,7 @@
                   },
                   "value": {
                     "type": "integer",
-                    "description": "Final value in minor units, set in the same write."
+                    "description": "Final value in minor units, set in the same write. While `value_source` is `items`, a different value is 422 (`value` / `value_locked_to_items`): unlink first."
                   },
                   "closed_at": {
                     "type": "string",
