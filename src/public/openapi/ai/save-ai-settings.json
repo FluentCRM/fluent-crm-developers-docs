@@ -109,11 +109,16 @@
                     "message": {
                       "type": "string",
                       "description": "Confirmation message."
+                    },
+                    "ai_funnel_builder": {
+                      "type": "boolean",
+                      "description": "Whether the AI automation builder can be offered to the current user after this save: AI is enabled with a usable provider, model and key, and the user has `fcrm_write_funnels`. Same rule as the `ai_funnel_builder` flag in the admin boot data, so the open admin app can update without a reload."
                     }
                   }
                 },
                 "example": {
-                  "message": "AI configuration saved successfully."
+                  "message": "AI configuration saved successfully.",
+                  "ai_funnel_builder": true
                 }
               }
             }

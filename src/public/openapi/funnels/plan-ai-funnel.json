@@ -1,0 +1,214 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "FluentCRM API",
+    "description": "Complete REST API documentation for FluentCRM \u2014 a self-hosted email marketing and CRM plugin for WordPress.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://{website}/wp-json/fluent-crm/v2",
+      "description": "Your WordPress website",
+      "variables": {
+        "website": {
+          "default": "YourWebsite.com",
+          "description": "Your WordPress website domain (without https://)"
+        }
+      }
+    }
+  ],
+  "security": [
+    {
+      "ApplicationPasswords": []
+    }
+  ],
+  "paths": {
+    "/funnels/ai/plan": {
+      "post": {
+        "operationId": "planAiFunnel",
+        "summary": "POST Plan AI Automation Draft",
+        "description": "Ask the configured AI provider to turn a plain-language description into a draft automation. Nothing is saved: the response is either clarifying questions or a checked `spec` with a human-readable `preview`. Send the confirmed `spec` to `POST /funnels/ai/create` to save it as an inactive draft.\n\nOnly the description, the names of the available automation steps and the site's tag and list names are sent to the provider; no contact data is sent. Each call counts against a per-user rate limit.\n\nOn failure the body carries `message` and `code`. Codes include `ai_disabled` (AI is turned off), `missing_api_key` and `missing_provider` (AI settings are incomplete), `rate_limited` (HTTP 429), and `invalid_ai_response`.\n\n<!-- fc:access -->\n\n**Required capability:** `fcrm_read_funnels` or `fcrm_write_funnels` \u2014 which one applies depends on the action being performed.\n\n_Enforced by `FunnelPolicy::verifyRequest()`, the policy default for this route group._\n\n<!-- /fc:access -->",
+        "tags": [
+          "Funnels"
+        ],
+        "security": [
+          {
+            "ApplicationPasswords": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "description": "What the automation should do. Required; at most 1000 characters."
+                  },
+                  "answers": {
+                    "type": "array",
+                    "description": "Answers to earlier clarifying questions, one array per round (at most 2 rounds, 3 answers each, 1500 characters of answers in total).",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "question": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "prompt"
+                ]
+              },
+              "example": {
+                "prompt": "When a cart is abandoned, wait 1 hour and send a reminder email.",
+                "answers": []
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Clarifying questions, or a draft ready to review.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "needs_clarification",
+                        "ready"
+                      ]
+                    },
+                    "provider": {
+                      "type": "string",
+                      "description": "Provider that answered."
+                    },
+                    "model": {
+                      "type": "string",
+                      "description": "Model that answered."
+                    },
+                    "questions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Present when `status` is `needs_clarification`."
+                    },
+                    "spec": {
+                      "type": "object",
+                      "description": "Present when `status` is `ready`: the checked draft to send to `POST /funnels/ai/create`."
+                    },
+                    "preview": {
+                      "type": "object",
+                      "description": "Present when `status` is `ready`: title, trigger, steps, tags and lists that would be created, and warnings."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "needs_clarification",
+                  "provider": "open_ai",
+                  "model": "gpt-4o-mini",
+                  "questions": [
+                    "Which email should the reminder use?"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated \u2014 missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated but the user lacks the capability this route requires.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input, AI not configured, or the AI reply could not be used. `code` says which, for example `ai_disabled`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "message": "AI features are not enabled. Please configure AI in Settings.",
+                  "code": "ai_disabled"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many AI requests from this user; `code` is `rate_limited`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message"
+          },
+          "code": {
+            "type": "string",
+            "description": "Error code"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "integer",
+                "description": "HTTP status code"
+              }
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApplicationPasswords": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "WordPress Application Passwords \u2014 use Basic auth with your WordPress username and an application password in the format: username:application_password"
+      }
+    }
+  }
+}

@@ -201,7 +201,7 @@ export default [
         ]
     },
     {
-        text: 'Funnels (Automations) (33)',
+        text: 'Funnels (Automations) (34)',
         collapsed: true,
         items: [
             { text: 'Get All Funnel Activities <badge type="tip">GET</badge>', link: '/rest-api/operations/funnels/get-funnel-all-activities' },
@@ -222,6 +222,7 @@ export default [
             { text: 'Export Automation <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/export-funnel' },
             { text: 'Force Advance Funnel Subscriber <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/force-advance-funnel-subscriber' },
             { text: 'Import Funnel <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/import-funnel' },
+            { text: 'Plan AI Automation Draft <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/plan-ai-funnel' },
             { text: 'Remove Bulk Subscribers from Funnels <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/remove-funnel-bulk-subscribers' },
             { text: 'Save Email Action (Fallback) <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/save-email-action-fallback' },
             { text: 'Save Funnel Email Action <badge type="warning">POST</badge>', link: '/rest-api/operations/funnels/save-funnel-email-action' },
