@@ -78,7 +78,7 @@
                       },
                       "design_template": {
                         "type": "string",
-                        "description": "Design template identifier (e.g., 'simple', 'plain', 'classic'). Defaults to the site's default email template if not provided."
+                        "description": "Design template identifier (e.g., 'simple', 'plain', 'classic'). When omitted, the block editor (`simple`) is used, not the default email editor chosen in Email Settings. The `fluent_crm/default_email_design_template` filter can change this."
                       },
                       "settings": {
                         "type": "object",

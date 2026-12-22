@@ -64,7 +64,8 @@
                     "from_name": "My Company",
                     "from_email": "hello@example.com",
                     "emails_per_second": 0,
-                    "email_footer": "<p>Company Address | {{crm.manage_subscription_url}}</p>"
+                    "email_footer": "<p>Company Address | {{crm.manage_subscription_url}}</p>",
+                    "default_editor": "simple"
                   },
                   "business_settings": {
                     "business_name": "My Company",

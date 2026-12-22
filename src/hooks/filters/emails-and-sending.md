@@ -369,10 +369,10 @@ add_filter('fluent_crm/email_design_templates', function($templates) {
 
 ### `fluent_crm/default_email_design_template`
 
-Filter the default email design template slug used when creating new emails.
+Filter the default email design template slug. It runs for new emails, and for emails or API requests that name no design.
 
 **Parameters**
-- `$slug` String - Default `'simple'`
+- `$slug` String - For a new email, the **Default email editor** chosen in Email Settings (`'simple'` when unset). Always `'simple'` for content that names no design.
 
 **Usage:**
 ```php

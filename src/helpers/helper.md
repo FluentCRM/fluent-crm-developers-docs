@@ -174,10 +174,11 @@ Returns the configuration array for a named email design template, optionally me
 - **Parameters:** `string $templateName` (defaults to the default template), `bool $withGlobal`
 - **Returns:** `array`
 
-### `getDefaultEmailTemplate()`
+### `getDefaultEmailTemplate($emailBody = '')`
 
-Returns the default email design template name (default: `'simple'`).
+Returns the design template name for a new email: the **Default email editor** chosen in Email Settings, or `'simple'` when it is unset or unavailable. Pass the body when the email is created with one: a non-empty body gets `'simple'`, because it was written for the block editor.
 
+- **Parameters:** `string $emailBody` (optional)
 - **Returns:** `string`
 - **Filter:** `fluent_crm/default_email_design_template`
 

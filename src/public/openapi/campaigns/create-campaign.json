@@ -49,7 +49,7 @@
                   },
                   "design_template": {
                     "type": "string",
-                    "description": "Design engine for the new campaign. Falls back to the site default when omitted.",
+                    "description": "Design engine for the new campaign. When omitted, the block editor (`simple`) is used, not the default email editor chosen in Email Settings. The `fluent_crm/default_email_design_template` filter can change this.",
                     "enum": [
                       "simple",
                       "raw_classic",
