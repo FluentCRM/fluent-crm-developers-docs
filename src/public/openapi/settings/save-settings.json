@@ -45,7 +45,26 @@
                 "properties": {
                   "settings": {
                     "type": "object",
-                    "description": "Key-value pairs of settings to update. Each key represents a settings group (e.g., `email_settings`, `business_settings`).",
+                    "description": "Key-value pairs of settings to update. Each key represents a settings group (e.g., `email_settings`, `business_settings`). A group is replaced as a whole, so send every field of the group, not only the ones you change.",
+                    "properties": {
+                      "email_settings": {
+                        "type": "object",
+                        "properties": {
+                          "default_editor": {
+                            "type": "string",
+                            "enum": [
+                              "simple",
+                              "visual_builder",
+                              "raw_classic",
+                              "raw_html"
+                            ],
+                            "default": "simple",
+                            "description": "Editor that new emails open in on the admin screens: `simple` (Gutenberg), `visual_builder` (needs FluentCRM Pro), `raw_classic` (Classic) or `raw_html` (Raw HTML). An unknown value, or `visual_builder` without Pro, falls back to `simple`. Existing emails keep their own editor."
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    },
                     "additionalProperties": true
                   },
                   "email_footer": {
@@ -64,7 +83,8 @@
                   "email_settings": {
                     "from_name": "My Company",
                     "from_email": "hello@example.com",
-                    "email_footer": "<p>Company Address | {{crm.manage_subscription_url}}</p>"
+                    "email_footer": "<p>Company Address | {{crm.manage_subscription_url}}</p>",
+                    "default_editor": "raw_html"
                   }
                 }
               }
@@ -81,11 +101,16 @@
                   "properties": {
                     "message": {
                       "type": "string"
+                    },
+                    "default_email_design": {
+                      "type": "string",
+                      "description": "Design template that new emails open in after this save: the saved `email_settings.default_editor`, or its `simple` fallback, after the `fluent_crm/default_email_design_template` filter. It can therefore differ from the value you sent. Returned for every settings group."
                     }
                   }
                 },
                 "example": {
-                  "message": "Settings Updated"
+                  "message": "Settings Updated",
+                  "default_email_design": "raw_html"
                 }
               }
             }
